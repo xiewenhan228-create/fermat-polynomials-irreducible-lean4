@@ -1,0 +1,268 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Irreducibility of Fermat-Type Symmetric Polynomials X^n + (1 - X)^n + a^n: Degree-Four Dual Quartic Descent, Infinite Families, and Capelli Equivalence"
+  description: >-
+    Dependency-free Lean 4 (v4.37.1, importing only core Init) formalization
+    proving eight unconditional theorems and an unconditional half-degree
+    centered Capelli equivalence on Question 1.2 of Karapetyan and Hambardzumyan
+    (arXiv:2510.00020; DeepMind formal-conjectures Arxiv.2510.00020.irreducible_K)
+    for K_{a, n}(X) = X^n + (1 - X)^n + a^n (a = r / s in Q, s >= 1, n >= 2),
+    together with one conditional global resolution corollary across n >= 5
+    explicitly parameterized by ChHigherCenteredCapelliSpec. Specifically, in
+    pure core Lean 4 (8,895 lines across 11 modules, zero sorry, zero
+    Lean.ofReduceBool), we prove unconditionally: (1) exact degree parity
+    cancellation (deg = n for even n >= 2, deg = n - 1 for odd n >= 3) and
+    bidirectional equivalence between rational roots of K_{a, n} (n >= 2,
+    a != 0, -1) and nontrivial integer solutions of Fermat's equation
+    X^m + Y^m = Z^m (m >= 3) (Theorem 1); (2) universal Q-irreducibility of
+    K_{a, 2} for all a in Q (Theorem 2); (3) universal Q-irreducibility of
+    K_{a, 3} for all a in Q \ {0, -1} via zero-axiom Gauss cyclotomic descent
+    in Z[zeta_3] (Theorem 3); (4) universal Q-irreducibility of K_{a, 4} for
+    all a in Q \ {1, -1} (including a = 0, isolating the unique reducible locus
+    a = +-1) via dual quartic infinite descent on 2*(X^4 - Y^4) = Z^2 and
+    (c^2 + 4*d^2)*(c^2 + 8*d^2) = 2*m^4 (Theorem 4); (5) universal
+    even-exponent Q-irreducibility for all even n >= 2 and arbitrary
+    v_2(a) <= -1 (Theorem 5); (6) full Dumas single-segment Newton-polygon
+    Q-irreducibility for all odd n >= 3, p not dividing n, s = p^e * s0
+    (e >= 1, p not dividing r, p not dividing s0) with gcd(e, n - 1) = 1
+    (Theorem 6); (7) odd-prime exponent Q-irreducibility of K_{a, p} for all
+    odd primes p with p not dividing s and p not dividing (r + s) (Theorem 7);
+    and (8) infinite arithmetic exponent families n = 2^k (k >= 1, v_2(a) >= 1)
+    and n = 3^u + 3^v (u, v >= 1, v_3(a) = 0, via shifted mod-9 congruence
+    (2^n + 1)*s^n + r^n == 3 mod 9) (Theorem 8). Theorem 9 establishes
+    unconditionally for all n >= 2 the exact half-degree centered Capelli
+    equivalence and deduces global Q-irreducibility across all n >= 2 and
+    a in Q \ {0, 1, -1} under ChHigherCenteredCapelliSpec (n >= 5).
+  authors:
+    - "Wenhan Xie"
+  license: "MIT"
+  responsible_maintainers:
+    - "Wenhan Xie"
+
+classification:
+  arxiv:
+    - "math.NT"
+    - "math.AC"
+  msc2020:
+    - "11C08"
+    - "12E05"
+    - "11D41"
+    - "11R09"
+    - "68V20"
+
+sources:
+  - title: "Irreducibility of Fermat-Type Symmetric Polynomials X^n + (1 - X)^n + a^n: Degree-Four Dual Quartic Descent, Infinite Families, Capelli Equivalence, and Lean 4 Formalization"
+    authors:
+      - "Wenhan Xie"
+    id: "https://github.com/xiewenhan228-create/fermat-polynomials-irreducible-lean4"
+    type: "paper"
+    location: "Accompanying manuscript paper/main.tex in this repository (Theorems 1.1-1.9, Propositions 3.2 and 5.1, and Lemmas 2.1, 4.1-4.5, and 6.1)"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+  - title: "On the irreducibility of x^n + (1 - x)^n + a^n and related polynomials"
+    authors:
+      - "Hayk Karapetyan"
+      - "Ruben Hambardzumyan"
+    id: "https://arxiv.org/abs/2510.00020"
+    type: "paper"
+    location: "arXiv:2510.00020 (2025), Proposition 1.1, Question 1.2, and Theorem 1.3(c)-(d)"
+    relationship: "extends"
+    note: >-
+      Formulated Question 1.2 asking whether K_{a, n}(X) = X^n + (1 - X)^n + a^n
+      is Q-irreducible for all n > 1 and a in Q \ {0, 1, -1}, and proved only
+      the single-valuation cases v_2(a) = -1 and (n odd, p not dividing n,
+      v_p(a) = -1). Extended here unconditionally to all fixed exponents
+      n = 2, 3, 4, arbitrary v_2(a) <= -1 for even n, full Dumas Newton
+      polygons gcd(e, n - 1) = 1 for odd n, odd-prime exponents n = p across
+      p-integral parameters, and infinite families n = 2^k and n = 3^u + 3^v,
+      together with an exact half-degree Capelli equivalence for all n >= 2.
+    author_endorsement: "not-contacted"
+  - title: "On a property of the polynomials x^n + (1 - x)^n + a^n"
+    authors:
+      - "Hayk Karapetyan"
+    id: "https://arxiv.org/abs/2503.22421"
+    type: "paper"
+    location: "arXiv:2503.22421 (2025)"
+    relationship: "extends"
+    note: >-
+      Introduced the polynomials K_{a, n}(X) and their connection to Fermat's
+      Last Theorem for odd exponents n > 1.
+    author_endorsement: "not-contacted"
+  - title: "Google DeepMind formal-conjectures: FermatPolynomialsIrreducible"
+    authors:
+      - "Google DeepMind Formal Conjectures Contributors"
+    id: "https://github.com/google-deepmind/formal-conjectures"
+    type: "website"
+    location: "FormalConjectures/Arxiv/2510.00020/FermatPolynomialsIrreducible.lean (Arxiv.2510.00020.irreducible_K)"
+    relationship: "extends"
+    note: >-
+      Formalized Question 1.2 as the open benchmark theorem irreducible_K over
+      Polynomial Q.
+    author_endorsement: "not-contacted"
+  - title: "Sur quelques cas d'irréductibilité des polynômes à coefficients rationnels"
+    authors:
+      - "Gustave Dumas"
+    id: "https://zbmath.org/37.0102.02"
+    type: "paper"
+    location: "Journal de Mathématiques Pures et Appliquées (6) 2 (1906), 191-258"
+    relationship: "background"
+    note: >-
+      Established p-adic Newton polygon factorization bounds, formalized from
+      first principles in GaussDumas.lean for single-segment polygons of coprime
+      width and height to prove Theorem 6 unconditionally.
+    author_endorsement: "not-contacted"
+  - title: "Cauchy-Mirimanoff polynomials"
+    authors:
+      - "Paul Nanninga"
+    id: "https://doi.org/10.1017/S1446788712000043"
+    type: "paper"
+    location: "Journal of the Australian Mathematical Society 92 (2012), no. 2, 271-280"
+    relationship: "background"
+    note: >-
+      Studied the limiting boundary case a = 1 (K_{1, n}(-X) = (X + 1)^n - X^n - 1)
+      and the open Cauchy-Mirimanoff irreducibility problem motivating the
+      explicit isolation of ChHigherCenteredCapelliSpec for general n >= 5.
+    author_endorsement: "not-contacted"
+
+related_formalizations:
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-25-000208&version=1"
+    relationship: "other"
+    note: >-
+      Companion dependency-free Lean 4 (v4.37.1) formalization of Terai's
+      conjecture for primitive Pythagorean triples with c == 5 (mod 8) by Wenhan
+      Xie (PALOMAR-2026-12-25-000208, Zenodo DOI 10.5281/zenodo.25637528,
+      hexagon:2612.07743).
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000233&version=1"
+    relationship: "other"
+    note: >-
+      Companion dependency-free Lean 4 (v4.37.1) formalization of the generalized
+      signed Catalan equation over Z[i] by Wenhan Xie (PALOMAR-2026-12-24-000233,
+      Zenodo DOI 10.5281/zenodo.25608569, hexagon:2612.07282).
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-22-000093&version=2"
+    relationship: "other"
+    note: >-
+      Companion dependency-free Lean 4 (v4.37.1) formalization of the generalized
+      signed Catalan equation over Z[zeta_3] by Wenhan Xie
+      (PALOMAR-2026-12-22-000093 version 2, Zenodo DOI 10.5281/zenodo.25600132,
+      hexagon:2612.05561).
+
+status:
+  scope: >-
+    Eight theorems (chal_thm1_degree_and_flt_equivalence through
+    chal_thm8_dyadic_and_ternary_bipower) and the first half of Theorem 9
+    (exact half-degree centered Capelli equivalence across all n >= 2) are
+    proved completely unconditionally without any open mathematical conjecture
+    in pure core Lean 4 (8,895 lines across 11 modules, zero sorry, zero
+    Lean.ofReduceBool, using only propext, Quot.sound, and Classical.choice),
+    while the second half of Theorem 9 (global resolution across all n >= 2
+    and a in Q \ {0, 1, -1}) is proved as an explicit conditional implication
+    parameterized for n >= 5 by ChHigherCenteredCapelliSpec.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Google Gemini"
+      framework: "Lean 4 CLI / Lake"
+      tool_setup: "Human-directed AI-assisted Lean 4 proof authoring under Lean v4.37.1 module system and independent Python SymPy exact factorization verification"
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local Windows machine"
+      prompting_notes: "Pure-Init polynomial algebra, Dumas single-segment Newton polygon irreducibility, Capelli even-polynomial equivalence, Gauss cyclotomic cubic descent, dual quartic infinite descent, and explicit isolation of ChHigherCenteredCapelliSpec"
+  spend_usd: "not tracked"
+  notes: >-
+    AI assistance was used under direct human direction and supervision for
+    coding the dependency-free Lean 4 modules, the auxiliary Python verification
+    script, and manuscript language polishing. Through direct author verification
+    performed independently of LLM-assisted drafting, all parts of this
+    contribution, including every mathematical definition, deductive argument,
+    explicit interface specification (ChHigherCenteredCapelliSpec), theorem
+    statement, verification script, and manuscript paragraph, have been checked,
+    verified, and completely understood line-by-line by the human author and
+    maintainer (Wenhan Xie), who assumes full and sole scholarly responsibility.
+
+fidelity:
+  divergences: >-
+    Exact 1-to-1 semantic match with Theorems 1.1-1.9 of the accompanying
+    manuscript (paper/main.tex) and with DeepMind formal-conjectures
+    Arxiv.2510.00020.irreducible_K. Because Challenge.lean imports only core
+    Init (which does not define Rat or Polynomial), rational parameters a = r / s
+    (s >= 1) and K_{r/s, n}(X) are represented via the denominator-cleared
+    integer polynomial chFermatKPoly r s n = s^n (X^n + (1 - X)^n) + r^n
+    (identical to K_{r/s, n}(X) up to the nonzero rational unit s^n, hence
+    having identical degree, rational roots, and Q-irreducibility), with
+    Q-irreducibility defined via cleared-denominator factorizations m * P = A * B
+    over Z[X] (Gauss's lemma). Challenge.lean uses purely equational arithmetic
+    with zero division, modulo, or natural-number subtraction.
+
+review:
+  status: "author-verified"
+  notes: >-
+    Complete line-by-line human checking and understanding by Wenhan Xie of all
+    top-level definitions (chFermatKPoly, chEvenCenteredPoly, chHalfCenteredPoly,
+    ChIrreducibleQ, ChHasRationalRoot, ChHasConjugateSplit,
+    ChHigherCenteredCapelliSpec), all nine Challenge/Solution theorems, all six
+    internal Lean 4 proof modules, and all manuscript proofs in paper/main.tex,
+    supplemented by AuditAxioms.lean and verification/verify_fermat_polynomials.py.
+
+alignment:
+  namespace: "FermatPolynomialsChallenge"
+  statements:
+    - source: "Theorem 1.1 (Degree parity cancellation law and bidirectional FLT rational-root equivalence)"
+      lean: "FermatPolynomialsChallenge.chal_thm1_degree_and_flt_equivalence"
+      module: "Challenge"
+      status: "proved"
+      note: "Unconditional proof of deg = n (even) / n - 1 (odd) and equivalence with Fermat's equation X^m + Y^m = Z^m (m >= 3)"
+    - source: "Theorem 1.2 (Universal Q-irreducibility of K_{a, 2} across all a in Q)"
+      lean: "FermatPolynomialsChallenge.chal_thm2_irreducible_deg_two"
+      module: "Challenge"
+      status: "proved"
+      note: "Unconditional proof for all r in Z and s >= 1 (including a in {0, 1, -1})"
+    - source: "Theorem 1.3 (Universal Q-irreducibility of K_{a, 3} across all a in Q \\ {0, -1})"
+      lean: "FermatPolynomialsChallenge.chal_thm3_irreducible_deg_three"
+      module: "Challenge"
+      status: "proved"
+      note: "Unconditional proof via zero-axiom Gauss cyclotomic descent in Z[zeta_3]"
+    - source: "Theorem 1.4 (Universal Q-irreducibility of K_{a, 4} across all a in Q \\ {1, -1})"
+      lean: "FermatPolynomialsChallenge.chal_thm4_irreducible_deg_four"
+      module: "Challenge"
+      status: "proved"
+      note: "Unconditional proof via dual quartic infinite descent on Curve 4A and Curve 4B"
+    - source: "Theorem 1.5 (Universal even-exponent Q-irreducibility for arbitrary v_2(a) <= -1)"
+      lean: "FermatPolynomialsChallenge.chal_thm5_even_neg_two_adic"
+      module: "Challenge"
+      status: "proved"
+      note: "Unconditional proof for all even n >= 2 with 2 not dividing r and 2 dividing s"
+    - source: "Theorem 1.6 (Full Dumas single-segment Newton-polygon Q-irreducibility for odd n)"
+      lean: "FermatPolynomialsChallenge.chal_thm6_odd_dumas_newton"
+      module: "Challenge"
+      status: "proved"
+      note: "Unconditional proof for all odd n >= 3, p not dividing n, s = p^e * s0 (e >= 1), gcd(e, n - 1) = 1"
+    - source: "Theorem 1.7 (Odd-prime exponent Q-irreducibility across p-integral rationals)"
+      lean: "FermatPolynomialsChallenge.chal_thm7_odd_prime_exponent"
+      module: "Challenge"
+      status: "proved"
+      note: "Unconditional proof for all odd primes p with p not dividing s and p not dividing (r + s)"
+    - source: "Theorem 1.8 (Infinite dyadic n = 2^k and ternary bi-power n = 3^u + 3^v families)"
+      lean: "FermatPolynomialsChallenge.chal_thm8_dyadic_and_ternary_bipower"
+      module: "Challenge"
+      status: "proved"
+      note: "Unconditional proof for n = 2^k (v_2(a) >= 1) and n = 3^u + 3^v (u, v >= 1, v_3(a) = 0)"
+    - source: "Theorem 1.9 (Unconditional Capelli equivalence and conditional global resolution)"
+      lean: "FermatPolynomialsChallenge.chal_thm9_global_capelli_and_conditional"
+      module: "Challenge"
+      status: "proved"
+      note: "Unconditional half-degree Capelli equivalence for all n >= 2, plus conditional global corollary under ChHigherCenteredCapelliSpec (n >= 5)"
+
+acknowledgements: >-
+  Built purely on core Lean 4 (v4.37.1) without external library dependencies.

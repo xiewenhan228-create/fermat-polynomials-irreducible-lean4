@@ -1,0 +1,13 @@
+module
+
+import Solution
+
+#print axioms FermatPolynomialsChallenge.chal_thm1_degree_and_flt_equivalence
+#print axioms FermatPolynomialsChallenge.chal_thm2_irreducible_deg_two
+#print axioms FermatPolynomialsChallenge.chal_thm3_irreducible_deg_three
+#print axioms FermatPolynomialsChallenge.chal_thm4_irreducible_deg_four
+#print axioms FermatPolynomialsChallenge.chal_thm5_even_neg_two_adic
+#print axioms FermatPolynomialsChallenge.chal_thm6_odd_dumas_newton
+#print axioms FermatPolynomialsChallenge.chal_thm7_odd_prime_exponent
+#print axioms FermatPolynomialsChallenge.chal_thm8_dyadic_and_ternary_bipower
+#print axioms FermatPolynomialsChallenge.chal_thm9_global_capelli_and_conditional

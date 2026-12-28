@@ -1,0 +1,18 @@
+name = "FermatPoly"
+version = "1.0.0"
+defaultTargets = ["FermatPoly", "Challenge", "Solution", "fermatpoly"]
+
+[[lean_lib]]
+name = "FermatPoly"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]
+
+[[lean_exe]]
+name = "fermatpoly"
+root = "Main"

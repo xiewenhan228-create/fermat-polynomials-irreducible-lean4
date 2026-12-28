@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization or mathematical proof suite, please cite it as below."
+type: software
+title: "Irreducibility of Fermat-Type Symmetric Polynomials X^n + (1 - X)^n + a^n: Degree-Four Dual Quartic Descent, Infinite Families, Capelli Equivalence, and Lean 4 Formalization"
+version: 1.0.0
+date-released: 2026-12-28
+license: MIT
+repository-code: "https://github.com/xiewenhan228-create/fermat-polynomials-irreducible-lean4"
+authors:
+  - family-names: "Xie"
+    given-names: "Wenhan"
+    email: "xiewenhan228@gmail.com"
+    orcid: "https://orcid.org/0009-0003-1037-3361"
+    affiliation: "Independent Researcher, Langfang, Hebei 065600, China"
+keywords:
+  - "Fermat-type symmetric polynomials"
+  - "polynomial irreducibility"
+  - "quartic infinite descent"
+  - "Dumas Newton polygon criterion"
+  - "Capelli lemma"
+  - "Cauchy-Mirimanoff polynomials"
+  - "Lean 4 formalization"

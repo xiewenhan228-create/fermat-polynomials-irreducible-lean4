@@ -1,0 +1,556 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\fi
+
+\usepackage[margin=0.97in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=3.5em
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% === Author & Repository Metadata Macros ===
+\newcommand{\PaperAuthor}{Wenhan Xie}
+\newcommand{\PaperAffiliation}{Independent Researcher, Langfang, Hebei 065600, China}
+\newcommand{\PaperEmail}{xiewenhan228@gmail.com}
+\newcommand{\PaperORCID}{0009-0003-1037-3361}
+\newcommand{\RepoURL}{https://github.com/xiewenhan228-create/fermat-polynomials-irreducible-lean4}
+
+\title{\textbf{Irreducibility of Fermat-Type Symmetric Polynomials $X^n + (1 - X)^n + a^n$:\\
+Degree-Four Dual Quartic Descent, Infinite Families, Capelli Equivalence, and Lean~4 Formalization}}
+
+\author{\PaperAuthor\\
+\small \PaperAffiliation\\
+\small \texttt{\PaperEmail} \quad|\quad ORCID: \texttt{\PaperORCID}}
+
+\date{December 28, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Motivated by the equivalence between Fermat's Last Theorem and the absence of rational roots of $K_{a,n}(X) := X^n + (1 - X)^n + a^n \in \Q[X]$ across odd exponents $n \ge 3$ and $a \in \Q \setminus \{0, -1\}$, Karapetyan and Hambardzumyan (2025, \texttt{arXiv:2510.00020}, Question~1.2) asked whether $K_{a,n}(X)$ is irreducible over $\Q$ for every integer $n \ge 2$ and every rational parameter $a \in \Q \setminus \{0, 1, -1\}$. Previously, for $a \notin \{0, \pm 1\}$, irreducibility had been established only under the single-valuation hypotheses $v_2(a) = -1$ (all $n \ge 2$) and $v_p(a) = -1$ with $p \nmid n$ (odd $n \ge 3$), leaving open every fixed small exponent $n \in \{2, 3, 4\}$, every integer parameter $a \in \Z \setminus \{0, \pm 1\}$, higher negative $p$-adic valuations $v_p(a) \le -2$, and arithmetic infinite exponent families. First, in $8{,}895$ lines of dependency-free \texttt{Lean~4} (\texttt{v4.37.1}, core \texttt{Init} only, zero \texttt{sorry}, zero \texttt{Lean.ofReduceBool}), we prove eight unconditional theorems: (1) exact degree parity cancellation ($\deg K_{a,n} = n$ for even $n \ge 2$, $\deg K_{a,n} = n - 1$ for odd $n \ge 3$) and a bidirectional equivalence between rational roots of $K_{a,n}$ ($n \ge 2$, $a \neq 0, -1$) and nontrivial solutions of Fermat's equation $X^m + Y^m = Z^m$ ($m \ge 3$); (2) universal $\Q$-irreducibility of $K_{a,2}$ for all $a \in \Q$; (3) universal $\Q$-irreducibility of $K_{a,3}$ for all $a \in \Q \setminus \{0, -1\}$ via zero-axiom Gauss cyclotomic descent in $\Z[\zeta_3]$; (4) universal $\Q$-irreducibility of $K_{a,4}$ for all $a \in \Q \setminus \{1, -1\}$ (including $a = 0$, isolating the unique reducible locus $K_{\pm 1, 4}(X) = 2(X^2 - X + 1)^2$) via dual quartic infinite descent on the genus-$1$ curves $2(X^4 - Y^4) = Z^2$ and $(c^2 + 4d^2)(c^2 + 8d^2) = 2m^4$; (5) universal even-exponent $\Q$-irreducibility for all $v_2(a) \le -1$; (6) full Dumas single-segment Newton-polygon $\Q$-irreducibility for all odd $n \ge 3$, $p \nmid n$, $v_p(a) = -e \le -1$ with $\gcd(e, n - 1) = 1$; (7) odd-prime exponent $\Q$-irreducibility of $K_{a,p}$ across all $p$-integral rationals $a = r/s$ with $p \nmid s$ and $p \nmid (r + s)$; and (8) infinite exponent families $n = 2^k$ ($k \ge 1$, $v_2(a) \ge 1$) and $n = 3^u + 3^v$ ($u, v \ge 1$, $v_3(a) = 0$) via a shifted modulo-$9$ Eisenstein congruence. Second, Theorem~9 proves unconditionally for all $n \ge 2$ an exact half-degree centered Capelli equivalence and isolates the remaining $n \ge 5$ threshold in a single explicit interface \texttt{ChHigherCenteredCapelliSpec}.
+
+\medskip\noindent
+\textbf{2020 Mathematics Subject Classification:} Primary 11C08, 12E05; Secondary 11D41, 11R09, 68V20.\par\noindent
+\textbf{Keywords:} Fermat-type symmetric polynomials, polynomial irreducibility, quartic infinite descent, Dumas Newton polygon criterion, Capelli's lemma, Cauchy--Mirimanoff polynomials, Lean~4 formalization.\par\noindent
+\textbf{Formalization Archive:} \expandafter\url\expandafter{\RepoURL}.
+\end{abstract}
+
+\section{Introduction and Statement of Main Results}\label{sec:intro}
+
+The interplay between Diophantine power sums and the factorization of structured symmetric polynomials dates back to Cauchy \cite{Cauchy1839} and Mirimanoff \cite{Mirimanoff1903}, who studied the cyclotomic divisibility and conjectured irreducibility of the non-trivial factor of $(X + 1)^n - X^n - 1$ in connection with the first case of Fermat's Last Theorem \cite{Tzermias2007,Nanninga2012}. Recently, Karapetyan \cite{Karapetyan2025a} and Karapetyan and Hambardzumyan \cite{KarapetyanHambardzumyan2025} introduced the two-parameter family of Fermat-type symmetric polynomials
+\begin{equation}\label{eq:Kan-def}
+  K_{a,n}(X) := X^n + (1 - X)^n + a^n \in \Q[X] \qquad (a \in \Q,\; n \in \Z_{\ge 2}),
+\end{equation}
+invariant under the involution $X \mapsto 1 - X$. Observe that for odd $n \ge 3$, a rational number $x = u/v$ ($v \ge 1$) satisfies $K_{r/s, n}(u/v) = 0$ if and only if
+\[
+  (s u)^n + \bigl(s(v - u)\bigr)^n + (r v)^n = 0,
+\]
+linking linear factors of $K_{a,n}$ directly to Fermat's equation $X^n + Y^n = Z^n$ \cite{Wiles1995}. At the degenerate parameters $a \in \{0, 1, -1\}$, three systematic factorizations occur:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item When $a = 0$ and $n \ge 3$ is odd, $K_{0,n}(X) = X^n + (1 - X)^n$ vanishes at $X = 1/2$.
+  \item When $a = -1$ and $n \ge 3$ is odd, $K_{-1,n}(X) = X^n + (1 - X)^n - 1$ vanishes at $X = 0$ and $X = 1$.
+  \item When $a = \pm 1$ and $n = 4$, one has the unexpected square factorization
+  \begin{equation}\label{eq:K14-split}
+    K_{\pm 1, 4}(X) = X^4 + (1 - X)^4 + 1 = 2(X^2 - X + 1)^2,
+  \end{equation}
+  an instance of Cauchy's divisibility $(X^2 - X + 1)^2 \mid \bigl(X^n + (1 - X)^n + (-1)^n\bigr)$ whenever $n \equiv 4 \pmod{6}$ is even or $n \equiv 1 \pmod{6}$ is odd (notice that for odd $n \ge 3$, $K_{1,n}(-X) = -((X + 1)^n - X^n - 1)$ is the Cauchy--Mirimanoff polynomial with no $(-1)^n = +1$ sign alignment, whereas for even $n \equiv 4 \pmod{6}$, $K_{\pm 1, n}(X) = X^n + (1 - X)^n + 1$ acquires the cyclotomic factor $(X^2 - X + 1)^2$).
+\end{itemize}
+Excluding $a \in \{0, 1, -1\}$ removes all known factorizations and led Karapetyan and Hambardzumyan \cite[Question~1.2]{KarapetyanHambardzumyan2025} to pose the following open benchmark question, formalized in the \emph{Formal Conjectures} repository as \texttt{Arxiv.2510.00020.irreducible\_K} \cite{FormalConjectures2026}:
+
+\begin{quote}\small
+\textbf{Question~1.2 of Karapetyan and Hambardzumyan \textup{(\cite{KarapetyanHambardzumyan2025,FormalConjectures2026})}:}
+\emph{For every rational number $a \in \Q \setminus \{0, 1, -1\}$ and every integer $n \ge 2$, is $K_{a,n}(X) = X^n + (1 - X)^n + a^n$ irreducible over $\Q$?}
+\end{quote}
+
+In \cite[Theorem~1.3(c)--(d)]{KarapetyanHambardzumyan2025}, the authors proved irreducibility for $a \notin \{0, \pm 1\}$ only in two single-pole $p$-adic regimes: (i) $v_2(a) = -1$ for arbitrary $n \ge 2$, and (ii) $v_p(a) = -1$ with $p \nmid n$ for odd $n \ge 3$. Consequently, even the lowest degrees $n = 2, 3, 4$ across general $a \in \Q$, every nonzero integer parameter $a \in \Z \setminus \{0, \pm 1\}$, arbitrary higher $2$-adic poles $v_2(a) \le -2$ for even $n$, general $p$-adic poles $v_p(a) = -e \le -2$ for odd $n$, and arithmetic families of exponents over $p$-integral parameters remained open.
+
+\subsection{Denominator-Cleared Representation and Overview of Contributions}
+
+Throughout this paper, we write $a = r / s$ with $r \in \Z$ and $s \in \Z_{\ge 1}$ (without even needing to restrict $\gcd(|r|, s) = 1$ unless specifying exact $p$-adic valuations) and work with the denominator-cleared integer polynomial
+\begin{equation}\label{eq:Prsn-def}
+  P_{r,s,n}(X) := s^n\bigl(X^n + (1 - X)^n\bigr) + r^n = s^n K_{r/s, n}(X) \in \Z[X],
+\end{equation}
+together with its monic/quasi-monic scaled companion
+\begin{equation}\label{eq:Lrsn-def}
+  L_{r,s,n}(Y) := Y^n + (s - Y)^n + r^n \in \Z[Y], \qquad L_{r,s,n}(s X) = P_{r,s,n}(X),
+\end{equation}
+and its centered even companion under $u = 2X - 1$ ($X = (1 + u)/2$):
+\begin{equation}\label{eq:Ersn-Wrsn-def}
+  E_{r,s,n}(u) := s^n\bigl((1 + u)^n + (1 - u)^n\bigr) + (2r)^n = 2^n P_{r,s,n}\!\left(\frac{1 + u}{2}\right) = W_{r,s,n}(u^2),
+\end{equation}
+where $W_{r,s,n}(w) \in \Z[w]$ has exact half degree $\lfloor n / 2 \rfloor$. Because $s^n \in \Q^\times$ is a nonzero rational unit and $X \mapsto s X$, $X \mapsto 2X - 1$ are invertible $\Q$-affine automorphisms of $\Q[X]$, the four polynomials $K_{r/s,n}$, $P_{r,s,n}$, $L_{r,s,n}$, and $E_{r,s,n}$ have identical degrees, rational-root existence, and $\Q$-irreducibility.
+
+Table~\ref{tab:comparison} summarizes how our eight unconditional theorems expand the known irreducibility landscape beyond \cite{KarapetyanHambardzumyan2025}.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Comparison between prior results for $a \notin \{0, \pm 1\}$ \cite{KarapetyanHambardzumyan2025} and the unconditional theorems formalized in this work (\texttt{Lean~4 v4.37.1}, core \texttt{Init} only).}\label{tab:comparison}
+\vspace{4pt}
+\begin{tabular}{@{}p{0.27\textwidth}p{0.28\textwidth}p{0.39\textwidth}@{}}
+\toprule
+\textbf{Regime / Exponent Class} & \textbf{Prior Status (\texttt{arXiv:2510.00020})} & \textbf{This Paper (Unconditional, Zero Axiom)} \\
+\midrule
+Degree $n = 2$ & Only $v_2(a) = -1$ & \textbf{All} $a \in \Q$ (incl.\ $0, \pm 1$; Theorem~\ref{thm:deg2}) \\
+Degree $n = 3$ & Only $v_p(a) = -1$ ($p \neq 3$) & \textbf{All} $a \in \Q \setminus \{0, -1\}$ (Gauss $\Z[\zeta_3]$ descent; Theorem~\ref{thm:deg3}) \\
+Degree $n = 4$ & Only $v_2(a) = -1$ & \textbf{All} $a \in \Q \setminus \{\pm 1\}$ (incl.\ $a = 0$; dual quartic descent; Theorem~\ref{thm:deg4}) \\
+Even $n \ge 2$, $2$-adic poles & Only $v_2(a) = -1$ & \textbf{All} $v_2(a) \le -1$ ($2 \nmid r, 2 \mid s$; Theorem~\ref{thm:even-2adic}) \\
+Odd $n \ge 3$, $p$-adic poles ($p \nmid n$) & Only $v_p(a) = -1$ & \textbf{All} $v_p(a) = -e \le -1$ with $\gcd(e, n - 1) = 1$ (Dumas polygon; Theorem~\ref{thm:dumas-odd}) \\
+Odd primes $n = p$, $p$-integral $a$ & Open for all $a \in \Z \setminus \{0, \pm 1\}$ & \textbf{All} $p \nmid s$, $p \nmid (r + s)$ (Theorem~\ref{thm:odd-prime}) \\
+Dyadic $n = 2^k$ ($k \ge 1$) & Open for all $a \in \Z \setminus \{0, \pm 1\}$ & \textbf{All} $v_2(a) \ge 1$ ($2 \mid r, 2 \nmid s$; Theorem~\ref{thm:bipower}(a)) \\
+Ternary $n = 3^u + 3^v$ ($u, v \ge 1$) & Open for all $a \in \Z \setminus \{0, \pm 1\}$ & \textbf{All} $v_3(a) = 0$ ($3 \nmid r, 3 \nmid s$; Theorem~\ref{thm:bipower}(b)) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Precise Statements of Main Theorems}
+
+In $\Z[X]$, a polynomial $P$ is \emph{$\Q$-irreducible} (\texttt{ChIrreducibleQ\,$P$}) if $\deg P \ge 1$ and there exist no integer $m \ge 1$ and polynomials $A, B \in \Z[X]$ of degrees $\deg A \ge 1$, $\deg B \ge 1$ satisfying $m P(X) = A(X) B(X)$; by Gauss's lemma (Proposition~\ref{prop:gauss}), this coincides with irreducibility in $\Q[X]$. Likewise, $P$ \emph{has a rational root} (\texttt{ChHasRationalRoot\,$P$}) if $m P(X) = (v X - u) Q(X)$ for some $u \in \Z$, $v, m \in \Z_{\ge 1}$, and $Q \in \Z[X]$.
+
+\begin{theorem}[Degree parity law and bidirectional FLT rational-root equivalence; \texttt{chal\_\allowbreak thm1\_\allowbreak degree\_\allowbreak and\_\allowbreak flt\_\allowbreak equivalence}]\label{thm:deg-flt}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+  \item For every $r \in \Z$, $s \ge 1$, and $n \ge 2$, $\deg P_{r,s,n} = n$ when $n$ is even and $\deg P_{r,s,n} = n - 1$ when $n$ is odd.
+  \item There exist $r \in \Z$ and $s \ge 1$, $n \ge 2$ with $r \neq 0$, $r + s \neq 0$ such that $P_{r,s,n}$ has a rational root if and only if there exist nonzero integers $X, Y, Z \in \Z \setminus \{0\}$ and an exponent $m \ge 3$ satisfying Fermat's equation $X^m + Y^m = Z^m$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Universal $\Q$-irreducibility for $n = 2$; \texttt{chal\_\allowbreak thm2\_\allowbreak irreducible\_\allowbreak deg\_\allowbreak two}]\label{thm:deg2}
+For every $r \in \Z$ and $s \ge 1$ \textup{(}that is, for \emph{every} $a = r/s \in \Q$, including $0, 1, -1$\textup{)}, $P_{r,s,2}(X) = 2 s^2 X^2 - 2 s^2 X + (s^2 + r^2)$ is irreducible over $\Q$.
+\end{theorem}
+
+\begin{theorem}[Universal $\Q$-irreducibility for $n = 3$; \texttt{chal\_\allowbreak thm3\_\allowbreak irreducible\_\allowbreak deg\_\allowbreak three}]\label{thm:deg3}
+For every $r \in \Z$ and $s \ge 1$ with $r \neq 0$ and $r + s \neq 0$ \textup{(}that is, for every $a = r/s \in \Q \setminus \{0, -1\}$, including $a = 1$\textup{)}, $P_{r,s,3}(X) = 3 s^3 X^2 - 3 s^3 X + (s^3 + r^3)$ is irreducible over $\Q$.
+\end{theorem}
+
+\begin{theorem}[Universal $\Q$-irreducibility for $n = 4$; \texttt{chal\_\allowbreak thm4\_\allowbreak irreducible\_\allowbreak deg\_\allowbreak four}]\label{thm:deg4}
+For every $r \in \Z$ and $s \ge 1$ with $r \neq s$ and $r + s \neq 0$ \textup{(}that is, for every $a = r/s \in \Q \setminus \{1, -1\}$, including $a = 0$\textup{)}, $P_{r,s,4}(X) = s^4\bigl(X^4 + (1 - X)^4\bigr) + r^4$ is irreducible over $\Q$.
+\end{theorem}
+
+\begin{theorem}[Universal even-exponent negative $2$-adic family; \texttt{chal\_\allowbreak thm5\_\allowbreak even\_\allowbreak neg\_\allowbreak two\_\allowbreak adic}]\label{thm:even-2adic}
+For every even integer $n \ge 2$ and all $r \in \Z$, $s \ge 1$ with $2 \nmid r$ and $2 \mid s$ \textup{(}arbitrary $v_2(r/s) \le -1$\textup{)}, $P_{r,s,n}(X)$ is irreducible over $\Q$.
+\end{theorem}
+
+\begin{theorem}[Full Dumas Newton-polygon family for odd exponents; \texttt{chal\_\allowbreak thm6\_\allowbreak odd\_\allowbreak dumas\_\allowbreak newton}]\label{thm:dumas-odd}
+Let $n \ge 3$ be odd, let $p$ be a prime with $p \nmid n$, and let $r \in \Z$, $s = p^e s_0$ with $e \ge 1$, $s_0 \ge 1$, $p \nmid r$, and $p \nmid s_0$. If $\gcd(e, n - 1) = 1$, then $P_{r,s,n}(X)$ is irreducible over $\Q$.
+\end{theorem}
+
+\begin{theorem}[Odd-prime exponent family across $p$-integral parameters; \texttt{chal\_\allowbreak thm7\_\allowbreak odd\_\allowbreak prime\_\allowbreak exponent}]\label{thm:odd-prime}
+For every odd prime $p$ and all $r \in \Z$, $s \ge 1$ satisfying $p \nmid s$ and $p \nmid (r + s)$ \textup{(}in particular, every integer $a \in \Z$ with $a \not\equiv -1 \pmod{p}$\textup{)}, $P_{r,s,p}(X)$ is irreducible over $\Q$.
+\end{theorem}
+
+\begin{theorem}[Infinite dyadic and ternary bi-power exponent families; \texttt{chal\_\allowbreak thm8\_\allowbreak dyadic\_\allowbreak and\_\allowbreak ternary\_\allowbreak bipower}]\label{thm:bipower}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+  \item \textup{(Dyadic family)} For every integer $k \ge 1$ and all $r \in \Z$, $s \ge 1$ with $2 \mid r$ and $2 \nmid s$ \textup{(}all $v_2(a) \ge 1$, covering every even integer $a \in 2\Z$\textup{)}, $P_{r,s,2^k}(X)$ is irreducible over $\Q$.
+  \item \textup{(Ternary bi-power family)} For all integers $u, v \ge 1$ and all $r \in \Z$, $s \ge 1$ with $3 \nmid r$ and $3 \nmid s$ \textup{(}all $v_3(a) = 0$\textup{)}, $P_{r, s, 3^u + 3^v}(X)$ is irreducible over $\Q$.
+\end{enumerate}
+\end{theorem}
+
+To formulate the global structural equivalence across all degrees $n \ge 2$, we say that an even polynomial $F(u) \in \Z[u]$ \emph{admits a rational conjugate splitting} (\texttt{ChHasConjugateSplit\,$F$}) if there exist integers $m_1 \ge 1$, $m_2 \in \Z \setminus \{0\}$, and a polynomial $G(u) \in \Z[u]$ of degree $\deg G \ge 1$ such that
+\begin{equation}\label{eq:conj-split-def}
+  m_1 F(u) = m_2\,G(u)\,G(-u).
+\end{equation}
+We isolate the remaining higher-degree ($n \ge 5$) open threshold of Question~1.2 in a single transparent specification:
+\begin{quote}\small
+\textbf{Hypothesis \texttt{ChHigherCenteredCapelliSpec} ($n \ge 5$):}
+\emph{For every $r \in \Z$, $s \ge 1$, and $n \ge 5$ with $r \neq 0$, $r \neq s$, and $r + s \neq 0$, the half-degree polynomial $W_{r,s,n}(w)$ is $\Q$-irreducible and $E_{r,s,n}(u)$ admits no rational conjugate splitting~\eqref{eq:conj-split-def}.}
+\end{quote}
+
+\begin{theorem}[Global Capelli equivalence and conditional resolution; \texttt{chal\_\allowbreak thm9\_\allowbreak global\_\allowbreak capelli\_\allowbreak and\_\allowbreak conditional}]\label{thm:global}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+  \item \textup{(Unconditional)} For every $r \in \Z$, $s \ge 1$, and $n \ge 2$, $P_{r,s,n}(X)$ is irreducible over $\Q$ if and only if $W_{r,s,n}(w)$ is irreducible over $\Q$ and $E_{r,s,n}(u)$ admits no rational conjugate splitting~\eqref{eq:conj-split-def}.
+  \item \textup{(Conditional on \texttt{ChHigher\allowbreak Centered\allowbreak Capelli\allowbreak Spec})} Assuming \texttt{ChHigher\allowbreak Centered\allowbreak Capelli\allowbreak Spec} for $n \ge 5$ \textup{(}combined with unconditional Theorems~\ref{thm:deg2}--\ref{thm:deg4} for $n = 2, 3, 4$\textup{)}, Question~1.2 holds globally for every $n \ge 2$ and every $a = r/s \in \Q \setminus \{0, 1, -1\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Boundary with Wiles's theorem and the Cauchy--Mirimanoff conjecture]
+Theorem~\ref{thm:deg-flt}(b) explains why an unconditional, dependency-free resolution of \texttt{ChHigher\allowbreak Centered\allowbreak Capelli\allowbreak Spec} across all $n \ge 5$ necessarily subsumes Wiles's full Fermat's Last Theorem \cite{Wiles1995} (already for linear factors) and stands adjacent to the open 1903 Cauchy--Mirimanoff irreducibility conjecture for $(X + 1)^n - X^n - 1$ \cite{Mirimanoff1903,Tzermias2007,Nanninga2012}. Isolating \texttt{ChHigher\allowbreak Centered\allowbreak Capelli\allowbreak Spec} separates the eight unconditional, elementary-kernel results (Theorems~\ref{thm:deg-flt}--\ref{thm:bipower} and Theorem~\ref{thm:global}(a)) from the $n \ge 5$ global frontier with complete logical precision.
+\end{remark}
+
+\section{Scaled Companion Polynomial, Degree Parity, and the FLT Bridge}\label{sec:flt}
+
+We begin by recording the binomial expansion of the scaled companion $L_{r,s,n}(Y) = Y^n + (s - Y)^n + r^n$ defined in~\eqref{eq:Lrsn-def} and proving Theorem~\ref{thm:deg-flt}.
+
+\begin{lemma}[Coefficients of $L_{r,s,n}$ and bidirectional affine invariance]\label{lem:L-coeffs}
+Let $r \in \Z$, $s \ge 1$, and $n \ge 2$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+  \item Writing $L_{r,s,n}(Y) = \sum_{k=0}^n L_k Y^k$, the coefficients are given explicitly by
+  \begin{equation}\label{eq:Lk-formula}
+    L_0 = s^n + r^n, \qquad L_k = (-1)^k \binom{n}{k} s^{n-k} \quad (1 \le k \le n - 1), \qquad L_n = 1 + (-1)^n.
+  \end{equation}
+  \item For any $\alpha \in \Z \setminus \{0\}$, $\beta \in \Z$, and $P \in \Z[X]$, the substituted polynomial $P(\alpha X + \beta)$ has the same degree as $P(X)$ and is $\Q$-irreducible if and only if $P(X)$ is $\Q$-irreducible. In particular, $\deg P_{r,s,n} = \deg L_{r,s,n}$, and $P_{r,s,n}$ is $\Q$-irreducible if and only if $L_{r,s,n}$ is $\Q$-irreducible.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(a) follows immediately by expanding $(s - Y)^n = \sum_{k=0}^n \binom{n}{k} s^{n-k} (-Y)^k$ and adding $Y^n + r^n$. For part~(b), decompose $X \mapsto \alpha X + \beta$ into translation $X \mapsto X + \beta$ followed by homogeneous scaling $X \mapsto \alpha X$. Translation is invertible over $\Z[X]$ via $X \mapsto X - \beta$, preserving degree and integer factorizations $m P = A B$. For homogeneous scaling $P_\alpha(X) := P(\alpha X) = \sum_{k=0}^d P_k \alpha^k X^k$ ($d = \deg P$), the leading term $P_d \alpha^d \neq 0$ preserves degree; if $m P = A B$, substituting $\alpha X$ yields $m P_\alpha = A_\alpha B_\alpha$. Conversely, define the counter-scaling operator $\mathcal{C}_{\alpha, d}(A)(X) := \sum_{k=0}^d A_k \alpha^{d-k} X^k$, which satisfies $\deg \mathcal{C}_{\alpha, \deg A}(A) = \deg A$, multiplicativity $\mathcal{C}_{\alpha, d_A + d_B}(A B) = \mathcal{C}_{\alpha, d_A}(A)\,\mathcal{C}_{\alpha, d_B}(B)$, and $\mathcal{C}_{\alpha, d}(P_\alpha) = \alpha^d P$. Applying $\mathcal{C}_{\alpha, d}$ to any nontrivial factorization $m P_\alpha = A B$ ($d = d_A + d_B$) yields $m \alpha^d P = \mathcal{C}_{\alpha, d_A}(A)\,\mathcal{C}_{\alpha, d_B}(B)$, contradicting $\Q$-irreducibility of $P$. Since $L_{r,s,n}(s X) = P_{r,s,n}(X)$ and $s \ge 1$, the last claim follows.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:deg-flt}]
+\textbf{(a)} By Lemma~\ref{lem:L-coeffs}(a)--(b), when $n = 2k \ge 2$ is even, $L_n = 1 + 1 = 2 \neq 0$, so $\deg P_{r,s,n} = \deg L_{r,s,n} = n$. When $n = 2k + 1 \ge 3$ is odd, $L_n = 1 - 1 = 0$ whereas $L_{n-1} = (-1)^{2k}\binom{n}{n-1}s = n s > 0$, so $\deg P_{r,s,n} = \deg L_{r,s,n} = n - 1$.
+
+\medskip\noindent
+\textbf{(b) ($\Rightarrow$)} Suppose $1 \le s$, $2 \le n$, $r \neq 0$, $r + s \neq 0$, and $m P_{r,s,n}(X) = (v X - u) Q(X)$ for some $u \in \Z$, $v, m \ge 1$, and $Q(X) = \sum_{j=0}^{D-1} Q_j X^j \in \Z[X]$. For any polynomial $F(X) \in \Z[X]$ and integer $M \ge 0$, consider the homogenized linear form $\mathcal{H}_{u,v,M}(F) := \sum_{k=0}^M F_k u^k v^{M-k}$. By direct telescoping on $R(X) := (v X - u) Q(X)$ (where $R_0 = -u Q_0$ and $R_{k+1} = -u Q_{k+1} + v Q_k$), induction on $M$ gives $\mathcal{H}_{u,v,M}\bigl((v X - u)Q\bigr) = -Q_M u^{M+1}$. Choosing $M = n + D$ (so $Q_{n+D} = 0$ and $(P_{r,s,n})_k = 0$ for $k > n$) yields
+\[
+  0 = \mathcal{H}_{u, v, n+D}\bigl(m P_{r,s,n}\bigr) = m v^D \mathcal{H}_{u,v,n}(P_{r,s,n}) = m v^D \Bigl((s u)^n + \bigl(s(v - u)\bigr)^n + (r v)^n\Bigr).
+\]
+Since $m v^D \neq 0$, we obtain $(s u)^n + (s(v - u))^n + (r v)^n = 0$. If $n = 2k$ were even, then $(s u)^{2k} \ge 0$, $(s(v - u))^{2k} \ge 0$, and $(r v)^{2k} \ge 1$ (since $r \neq 0$ and $v \ge 1$), making the sum strictly positive. Thus $n = 2k + 1$ is odd, forcing $n \ge 3$. Moreover, $s^n + r^n \neq 0$ because $n$ is odd and $r \neq -s$: if $u = 0$ or $v - u = 0$, the equation collapses to $(s^n + r^n) v^n = 0$, impossible. Setting $X = s u \neq 0$, $Y = s(v - u) \neq 0$, and $Z = -r v \neq 0$ gives $X^n + Y^n = (-r v)^n = Z^n$ with $n \ge 3$.
+
+\medskip\noindent
+\textbf{(b) ($\Leftarrow$)} Conversely, suppose $X^m + Y^m = Z^m$ with $m \ge 3$ and $X Y Z \neq 0$. Every integer $m \ge 3$ is either divisible by $4$ ($m = 4q$) or admits an odd divisor $n \ge 3$ ($m = q n$). The first case is impossible: $(X^q)^4 + (Y^q)^4 = (Z^q)^4$ has no nonzero integer solutions by Fermat's classical quartic descent (proved unconditionally from first principles in Lemma~\ref{lem:fermat-quartic} below). Thus $m = q n$ for an odd integer $n \ge 3$, so $X_1^n + Y_1^n = Z_1^n$ with $X_1 = X^q, Y_1 = Y^q, Z_1 = Z^q \neq 0$. Because $n$ is odd, negating terms and permuting summands yields strictly positive integers $a, b, c \ge 1$ satisfying $a^n + b^n = c^n$. Set $s := a + b \ge 2$ and $r := -c \neq 0$. Since $a, b \ge 1$ and $n \ge 3$, binomial positivity gives $(a + b)^n > a^n + b^n = c^n$, whence $c \neq a + b$ and $r + s \neq 0$. Now evaluate $L_{r,s,n}(Y)$ at the \emph{integer} $Y = a$:
+\[
+  L_{r,s,n}(a) = a^n + (a + b - a)^n + (-c)^n = a^n + b^n - c^n = 0.
+\]
+By the monic Horner factor theorem in $\Z[Y]$, $L_{r,s,n}(Y) = (Y - a)\,Q_L(Y)$ for some $Q_L \in \Z[Y]$. Substituting $Y = s X$ yields $1 \cdot P_{r,s,n}(X) = (s X - a)\,Q_L(s X)$, exhibiting a rational root $u/v = a/s$ of $P_{r,s,n}$ with $m = 1$.
+\end{proof}
+
+\section{Gauss's Lemma, Pseudo-Euclidean GCD, and Capelli's Even-Polynomial Equivalence}\label{sec:capelli}
+
+To analyze both $n = 4$ and general centered polynomials $E_{r,s,n}(u) = W_{r,s,n}(u^2)$, we establish Gauss's primitive factorization lemma and a sharp rational version of Capelli's even-polynomial equivalence.
+
+\begin{proposition}[Gauss's primitive factorization lemma]\label{prop:gauss}
+Suppose $P, A, B \in \Z[X]$ are nonzero and $m P(X) = A(X) B(X)$ for some integer $m \ge 1$. Then there exist nonzero polynomials $A', B' \in \Z[X]$ with $\deg A' = \deg A$, $\deg B' = \deg B$, and $P(X) = A'(X) B'(X)$ in $\Z[X]$.
+\end{proposition}
+
+\begin{proof}
+Proceed by strong induction on $m \ge 1$. If $m = 1$, take $A' = A$, $B' = B$. If $m \ge 2$, choose a prime divisor $p \mid m$ ($m = p m_1$). By Euclid's lemma on the lowest-degree coefficients not divisible by $p$, if $p$ divided neither $A$ nor $B$ identically, the product $A B = p m_1 P$ could not have all coefficients divisible by $p$: specifically, taking $i_0 = \min\{i : p \nmid A_i\}$ and $j_0 = \min\{j : p \nmid B_j\}$, every term $A_i B_{i_0 + j_0 - i}$ in $(A B)_{i_0 + j_0}$ with $i \neq i_0$ satisfies either $i < i_0$ ($p \mid A_i$) or $i_0 + j_0 - i < j_0$ ($p \mid B_{i_0 + j_0 - i}$), forcing $p \nmid (A B)_{i_0 + j_0}$, a contradiction. Hence $p$ divides all coefficients of $A$ or all coefficients of $B$; dividing that factor by $p$ preserves its degree and yields $m_1 P = \widetilde{A} \widetilde{B}$ with $1 \le m_1 < m$.
+\end{proof}
+
+Over an algebraically closed field or over monic polynomials in $\Q[u]$, Capelli's classical lemma states that $W(u^2)$ factors with $W$ irreducible if and only if $\pm W(u^2) = G(u) G(-u)$. Over $\Q$ for non-monic polynomials, however, a square-free leading scalar must be tracked carefully: for example, $W(w) = 3w - 3$ is linear (hence $\Q$-irreducible), yet $W(u^2) = 3u^2 - 3 = 3(u - 1)(u + 1)$ satisfies $1 \cdot W(u^2) = (-3)(u - 1)(-u - 1)$ with $m_2 = -3$ not a rational square. Including a general nonzero scalar $m_2 \in \Z \setminus \{0\}$ in~\eqref{eq:conj-split-def} yields an exact equivalence over $\Z[u]$.
+
+\begin{proposition}[Capelli's even-polynomial equivalence over $\Q$; \texttt{capelli\_\allowbreak even\_\allowbreak irreducible\_\allowbreak iff}]\label{prop:capelli}
+For every polynomial $W(w) \in \Z[w]$, the even polynomial $F(u) := W(u^2) \in \Z[u]$ is irreducible over $\Q$ if and only if $W(w)$ is irreducible over $\Q$ and $F(u)$ admits no rational conjugate splitting $m_1 F(u) = m_2 G(u) G(-u)$ \textup{(}$m_1 \ge 1$, $m_2 \in \Z \setminus \{0\}$, $\deg G \ge 1$\textup{)}.
+\end{proposition}
+
+\begin{proof}
+Notice $\deg F = 2 \deg W$ whenever $W \neq 0$, and $F = 0 \iff W = 0$.
+
+\medskip\noindent
+\textbf{($\Rightarrow$)} Assume $F(u) = W(u^2)$ is $\Q$-irreducible, so $\deg F \ge 1$ and hence $\deg W \ge 1$ (since $\deg W = 0$ gives $\deg F = 0$). If $m W(w) = A(w) B(w)$ with $m \ge 1$ and $\deg A, \deg B \ge 1$, substituting $w = u^2$ yields $m F(u) = A(u^2) B(u^2)$ with $\deg A(u^2) = 2 \deg A \ge 2$ and $\deg B(u^2) = 2 \deg B \ge 2$, contradicting $\Q$-irreducibility of $F$. Likewise, if $m_1 F(u) = m_2 G(u) G(-u)$ with $m_1 \ge 1$, $m_2 \neq 0$, and $\deg G \ge 1$, then $m_1 F(u) = \bigl(m_2 G(u)\bigr)\,G(-u)$ with $m_1 \ge 1$, $\deg(m_2 G(u)) = \deg G \ge 1$, and $\deg G(-u) = \deg G \ge 1$, directly contradicting $\Q$-irreducibility of $F$.
+
+\medskip\noindent
+\textbf{($\Leftarrow$)} Assume $W(w)$ is $\Q$-irreducible and $F(u)$ admits no conjugate splitting~\eqref{eq:conj-split-def}. Then $\deg F = 2 \deg W \ge 2$. Suppose toward a contradiction that $m F(u) = A(u) B(u)$ for some $m \ge 1$ and $A, B \in \Z[u]$ with $1 \le \deg A, \deg B$. Choose a counterexample minimizing $\deg A \ge 1$. Consider the even product $P(u) := A(u) A(-u)$. Since $P(-u) = P(u)$, all odd-degree coefficients of $P$ vanish, so $P(u) = H(u^2)$ for a nonzero polynomial $H(w) \in \Z[w]$ of degree $\deg H = \deg A \ge 1$. Moreover,
+\[
+  m^2 F(u)^2 = A(u) B(u) A(-u) B(-u) = H(u^2) K(u^2), \qquad K(u^2) := B(u) B(-u).
+\]
+Extracting even-degree coefficients gives $m^2 W(w)^2 = H(w) K(w)$ in $\Z[w]$, with $\deg H = \deg A < \deg A + \deg B = 2 \deg W$.
+
+By pseudo-Euclidean division in $\Z[w]$ ($\ell_B^{d_A - d_B + 1} A = B Q + R$ with $\deg R < \deg B$ or $R = 0$), any two nonzero polynomials $W, H \in \Z[w]$ admit a greatest common divisor $D \in \Z[w]$ with cleared-denominator divisibilities $c_W W = D W_1$, $c_H H = D H_1$ ($c_W, c_H \in \Z \setminus \{0\}$) and a Bézout identity $c_{\mathrm{bez}} D = U W + V H$ ($c_{\mathrm{bez}} \in \Z \setminus \{0\}$). Because $W$ is $\Q$-irreducible and $c_W W = D W_1$ (fixing signs so $c_W > 0$), either $\deg D = 0$ or $\deg W_1 = 0$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Case 1 ($\deg W_1 = 0$, so $W \mid_{\Q} H$):} Writing $W_1(w) = d_1 \in \Z \setminus \{0\}$, we obtain $(c_H d_1) H(w) = c_W W(w) H_1(w)$. Since $\deg H = \deg A < 2 \deg W$ and $\deg W \le \deg H$, if $\deg W = \deg H$ then $H_1(w) = h_1 \in \Z \setminus \{0\}$ is constant, whence $(c_H d_1) A(u) A(-u) = (c_W h_1) F(u)$; normalizing the sign of $c_H d_1$ produces an explicit conjugate splitting~\eqref{eq:conj-split-def} with $G = A$, contradicting our hypothesis. Thus $\deg W < \deg H < 2 \deg W$, so $\deg H_1 = \deg H - \deg W$ satisfies $1 \le \deg H_1 < \deg W$. Substituting $(c_H d_1) H = c_W W H_1$ into $m^2 W^2 = H K$ and cancelling the nonzero polynomial $W$ in the integral domain $\Z[w]$ gives $(c_H d_1 m^2) W(w) = c_W H_1(w) K(w)$ with $\deg H_1 \ge 1$ and $\deg K = \deg B \ge 1$, contradicting $\Q$-irreducibility of $W$.
+  \item \textbf{Case 2 ($\deg D = 0$, so $\gcd_{\Q}(W, H) = 1$):} Then $D(w) = d_0 \in \Z \setminus \{0\}$, so $c_{\mathrm{bez}} d_0 = U(w) W(w) + V(w) H(w)$ in $\Z[w]$. Substituting $w = u^2$ gives a nonzero integer $C := c_{\mathrm{bez}} d_0 \neq 0$ such that
+  \[
+    C = U(u^2) F(u) + V(u^2) A(u) A(-u).
+  \]
+  Multiplying by $m B(-u)$ and using $m F(u) = A(u) B(u)$ factors $A(u)$ out of the right-hand side:
+  \[
+    (m C)\,B(-u) = A(u)\Bigl(U(u^2) B(u) B(-u) + m V(u^2) A(-u) B(-u)\Bigr).
+  \]
+  By Gauss's lemma (Proposition~\ref{prop:gauss}), there exist $M_1 \ge 1$ and $Q \in \Z[u]$ such that $M_1 B(-u) = A(u) Q(u)$, whence $M_1 B(u) = A(-u) Q(-u)$. If $\deg Q = 0$, then $Q(u) = q_0 \neq 0$, giving $(M_1 m) F(u) = q_0 A(u) A(-u)$, an impossible conjugate splitting~\eqref{eq:conj-split-def}. Hence $\deg Q \ge 1$. Substituting $M_1 B(u) = A(-u) Q(-u)$ into $M_1 m F(u) = A(u)\bigl(M_1 B(u)\bigr)$ yields $M_1 m F(u) = H(u^2) Q(-u)$. Replacing $u$ by $-u$ and cancelling $H(u^2) \neq 0$ shows that $Q(-u) = Q(u) = R(u^2)$ is even of degree $\deg Q = 2 \deg R \ge 2$, and extracting even coefficients yields $(M_1 m) W(w) = H(w) R(w)$ with $\deg H = \deg A \ge 1$ and $\deg R \ge 1$, contradicting $\Q$-irreducibility of $W$.
+\end{itemize}
+In every case we reach a contradiction, completing the proof.
+\end{proof}
+
+\section{Unconditional Resolution of Fixed Exponents $n = 2, 3, 4$}\label{sec:small-n}
+
+We now prove Theorems~\ref{thm:deg2}, \ref{thm:deg3}, and \ref{thm:deg4}. All three depend on a uniform quadratic irreducibility criterion: a quadratic $c_2 X^2 + c_1 X + c_0 \in \Z[X]$ ($c_2 \neq 0$) is $\Q$-irreducible if and only if the homogeneous binary quadratic form $c_2 u^2 + c_1 u v + c_0 v^2$ has no zero $(u, v) \in \Z^2$ with $v \neq 0$ (since $m(c_2 X^2 + c_1 X + c_0) = (a_1 X + a_0)(b_1 X + b_0)$ with $a_1, b_1 \neq 0$ implies $m(c_2(-a_0)^2 + c_1(-a_0)a_1 + c_0 a_1^2) = (a_1 b_1)a_0^2 - (a_0 b_1 + a_1 b_0)a_0 a_1 + (a_0 b_0)a_1^2 = 0$).
+
+\subsection{Degrees $n = 2$ and $n = 3$ (Theorems~\ref{thm:deg2} and \ref{thm:deg3})}
+
+\begin{proof}[Proof of Theorem~\ref{thm:deg2}]
+Directly expanding~\eqref{eq:Prsn-def} at $n = 2$ gives $P_{r,s,2}(X) = 2s^2 X^2 - 2s^2 X + (s^2 + r^2)$, with leading coefficient $2s^2 > 0$. For any $u, v \in \Z$ with $v \neq 0$, doubling the homogenized quadratic form yields the sum-of-squares identity
+\[
+  2\Bigl(2s^2 u^2 - 2s^2 u v + (s^2 + r^2) v^2\Bigr) = s^2(2u - v)^2 + (s v)^2 + 2(r v)^2.
+\]
+Since $s \ge 1$ and $v \neq 0$, $(s v)^2 \ge 1$, while $s^2(2u - v)^2 \ge 0$ and $2(r v)^2 \ge 0$. Thus the right-hand side is strictly positive for all $r \in \Z$ (including $r = 0$ and $r = \pm s$), so $P_{r,s,2}$ has no rational roots and is $\Q$-irreducible.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:deg3}]
+At $n = 3$, the cubic terms $X^3 + (1 - X)^3 = 1 - 3X + 3X^2$ cancel, so $P_{r,s,3}(X) = 3s^3 X^2 - 3s^3 X + (s^3 + r^3)$ has exact degree~$2$ with leading coefficient $3s^3 > 0$. Suppose $u, v \in \Z$ ($v \neq 0$) satisfy $3s^3 u^2 - 3s^3 u v + (s^3 + r^3) v^2 = 0$. Multiplying by $v$ gives the three-cube identity
+\begin{equation}\label{eq:deg3-cubes}
+  (s u)^3 + \bigl(s(v - u)\bigr)^3 + (r v)^3 = v\Bigl(3s^3 u^2 - 3s^3 u v + (s^3 + r^3) v^2\Bigr) = 0.
+\end{equation}
+Since $r + s \neq 0$ and $s \ge 1$, we have $4(s^3 + r^3) = (r + s)\bigl((2r - s)^2 + 3s^2\bigr) \neq 0$. Consequently, neither $u = 0$ nor $u = v$ is possible (either forces $(s^3 + r^3)v^2 = 0$), and $r v \neq 0$ since $r \neq 0$ and $v \neq 0$. Thus~\eqref{eq:deg3-cubes} produces three nonzero integers $X = s u$, $Y = s(v - u)$, $Z = r v$ satisfying $X^3 + Y^3 + Z^3 = 0$.
+
+In \texttt{FermatPoly/CubicFermat.lean}, we prove from first principles in core \texttt{Init} (without external axioms) Gauss's cyclotomic infinite descent in the Euclidean domain $\Z[\zeta_3]$ ($\zeta_3^2 + \zeta_3 + 1 = 0$, ramified prime $\lambda = 1 - \zeta_3$, $\lambda^2 = -3\zeta_3$): assuming a minimal-norm nonzero solution $\xi^3 + \eta^3 + \theta^3 = 0$ in $\Z[\zeta_3]$, coprime reduction modulo $\lambda^3$ forces $\lambda \mid \theta$ ($\theta = \lambda^k \omega$ with $k \ge 1$, $\lambda \nmid \omega$), and factoring
+\[
+  -\lambda^{3k} \omega^3 = \xi^3 + \eta^3 = (\xi + \eta)(\xi + \zeta_3 \eta)(\xi + \zeta_3^2 \eta)
+\]
+into three pairwise $\lambda$-associate factors of $\gcd = \lambda$ splits $\omega^3$ into coprime cubes $\alpha_0^3, \alpha_1^3, \alpha_2^3$ summing after unit adjustment to $\varepsilon_0 \alpha_0^3 + \varepsilon_1 \alpha_1^3 + \varepsilon_2 (\lambda^{k-1}\alpha_2)^3 = 0$ with $k \ge 2$ (via $\pm 1 \pm 1 \not\equiv 0 \pmod{\lambda^4}$) and strictly smaller norm $N(\alpha_0) < N(\theta)$. Specializing to $\Z \subset \Z[\zeta_3]$ rules out~\eqref{eq:deg3-cubes} and proves $\Q$-irreducibility of $P_{r,s,3}$.
+\end{proof}
+
+\subsection{Degree $n = 4$ via Dual Quartic Infinite Descent (Theorem~\ref{thm:deg4})}
+
+Degree $n = 4$ is considerably deeper than $n = 2, 3$: $P_{r,s,4}(X)$ has degree~$4$, so absence of rational roots does not rule out a splitting into two irreducible quadratics! Indeed, at $a = \pm 1$ ($r = \pm s$), $P_{\pm s, s, 4}(X) = 2s^4(X^2 - X + 1)^2$ splits into quadratics despite having no real or rational roots. Applying Proposition~\ref{prop:capelli} to the centered even polynomial
+\begin{equation}\label{eq:E4-W4}
+  E_{r,s,4}(u) = 2s^4 u^4 + 12 s^4 u^2 + (2s^4 + 16 r^4), \qquad W_{r,s,4}(w) = 2s^4 w^2 + 12 s^4 w + (2s^4 + 16 r^4),
+\end{equation}
+separates the two possible quadratic factorizations over $\Q$ into two distinct Diophantine quartic curves! We rule out rational points on both curves by a self-contained chain of infinite descents in $\N$.
+
+\begin{lemma}[Fermat's quartic equations $A^4 + B^4 \neq C^2$ and $U^4 \neq 4V^4 + W^2$]\label{lem:fermat-quartic}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+  \item There exist no positive integers $A, B, C \ge 1$ satisfying $A^4 + B^4 = C^2$ \textup{(}in particular, $X^4 + Y^4 \neq Z^4$ for all $X, Y, Z \in \Z \setminus \{0\}$\textup{)}.
+  \item There exist no integers $U, V \ge 1$ and $W \ge 0$ satisfying $U^4 = 4 V^4 + W^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textbf{(a)} By strong induction on $C \ge 1$: after cancelling any common prime $p \mid \gcd(A, B)$ ($p^2 \mid C$), $\gcd(A, B) = 1$, and modulo~$4$ excludes $A, B$ both odd ($1 + 1 \equiv 2 \pmod{4}$). Assuming without loss of generality $A$ odd and $B$ even, primitive Pythagorean parametrization of $(A^2)^2 + (B^2)^2 = C^2$ gives coprime $m > n \ge 1$ with $A^2 = m^2 - n^2$, $B^2 = 2mn$, $C = m^2 + n^2$. Modulo~$4$ on $A^2 + n^2 = m^2$ forces $n$ even, so a second primitive parametrization gives coprime $u > v \ge 1$ with $n = 2uv$ and $m = u^2 + v^2$. Then $(B/2)^2 = u v (u^2 + v^2)$ with $u, v, u^2 + v^2$ pairwise coprime, forcing $u = A_1^2$, $v = B_1^2$, $u^2 + v^2 = C_1^2$, hence $A_1^4 + B_1^4 = C_1^2$ with $C_1 \le C_1^2 = m < m^2 + n^2 = C$.
+
+\medskip\noindent
+\textbf{(b)} By strong induction on $U \ge 1$: if $W = 0$, $U^2 = 2V^2$ contradicts irrationality of $\sqrt{2}$ ($2x^2 \neq y^2$ for $x \ge 1$). If $W \ge 1$, after cancelling common primes $p \mid \gcd(U, V)$, $\gcd(U, V) = 1$. If $U = 2U_1$ were even, $V$ would be odd and $W = 2W_1$ even, yielding $4U_1^4 = V^4 + W_1^2 \equiv 1 + W_1^2 \pmod{4}$, impossible since $W_1^2 \equiv 0, 1 \pmod{4}$. Hence $U$ and $W$ are odd with $\gcd(W, 2V^2) = 1$. Primitive parametrization of $W^2 + (2V^2)^2 = (U^2)^2$ yields coprime $m > n \ge 1$ with $2V^2 = 2mn$ ($mn = V^2 \implies m = A_1^2, n = B_1^2$) and $U^2 = m^2 + n^2 = A_1^4 + B_1^4$, contradicting~(a)!
+\end{proof}
+
+\begin{lemma}[Exclusion of Curve 4A and Curve 4B]\label{lem:curves-4AB}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+  \item \textup{(Curve 4A)} For all integers $X \ge 1$ and $Y, Z \ge 0$ with $X \neq Y$, one has $2 X^4 \neq 2 Y^4 + Z^2$.
+  \item \textup{(Curve 4B)} For all integers $c, d \ge 1$ and $m \ge 0$, one has $(c^2 + 4d^2)(c^2 + 8d^2) \neq 2 m^4$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textbf{(a)} Proceed by strong induction on $X \ge 1$. If $Y = 0$, $2(X^2)^2 = Z^2$ is impossible ($2x^2 \neq y^2$). Thus $1 \le Y < X$. After cancelling any common prime $p \mid \gcd(X, Y)$ ($p^2 \mid Z$), $\gcd(X, Y) = 1$. Since $Z = 2W$ is even, $X^4 - Y^4 = 2W^2$; modulo~$8$, $X$ and $Y$ cannot have opposite parity ($1 - 0 \equiv \pm 1 \not\equiv 2W^2 \pmod{2}$), so both $X$ and $Y$ are odd! Then $X^4 - Y^4 \equiv 1 - 1 = 0 \pmod{8}$, forcing $W = 2W_1$ to be even and
+\[
+  \left(\frac{X^2 - Y^2}{4}\right)\!\left(\frac{X^2 + Y^2}{2}\right) = W_1^2.
+\]
+Here $A := (X^2 - Y^2)/4 \ge 1$ and $B := (X^2 + Y^2)/2 \ge 1$ (notice $B \equiv 1 \pmod{2}$ since $X^2 \equiv Y^2 \equiv 1 \pmod{8}$) are coprime: any common prime divisor $p$ is odd and divides $2B + 4A = 2X^2$ and $2B - 4A = 2Y^2$, contradicting $\gcd(X, Y) = 1$. Hence $A = v^2$ and $B = u^2$ for integers $u, v \ge 1$, so $X^2 = u^2 + 2v^2$ and $Y^2 = u^2 - 2v^2$. Multiplying gives $(X Y)^2 = u^4 - 4v^4$, i.e., $u^4 = 4v^4 + (X Y)^2$, contradicting Lemma~\ref{lem:fermat-quartic}(b)!
+
+\medskip\noindent
+\textbf{(b)} Proceed by strong induction on $c + d \ge 2$. If a prime $p$ divides $\gcd(c, d)$, then $p^2$ divides both factors on the left, so $p^4 \mid 2m^4$, forcing $p \mid m$ (even for $p = 2$, where $16 \mid 2m^4 \implies 8 \mid m^4 \implies 2 \mid m$); dividing $(c, d, m)$ by $p$ decreases $c + d$. Thus assume $\gcd(c, d) = 1$. Since the right-hand side $2m^4$ is even, $c$ must be even ($c = 2c_1$, $c_1 \ge 1$) and $d$ odd. Substituting $c = 2c_1$ yields $16(c_1^2 + d^2)(c_1^2 + 2d^2) = 2m^4$, so $8 \mid m^4$, whence $m = 2m_1$ and
+\[
+  (c_1^2 + d^2)(c_1^2 + 2d^2) = 2 m_1^4, \qquad \gcd(c_1, d) = 1,\; d \equiv 1 \pmod{2}.
+\]
+We claim $c_1$ is also even! Suppose $c_1$ were odd: then $F_1 := (c_1^2 + d^2)/2$ and $F_2 := c_1^2 + 2d^2 \equiv 1 + 2 = 3 \pmod{8}$ satisfy $F_1 F_2 = m_1^4$ and $\gcd(F_1, F_2) = 1$ (any common prime $p$ is odd since $F_2$ is odd, and divides $F_2 - 2F_1 = d^2$ and $2F_1 - d^2 = c_1^2$). Hence $F_2 = u^4$ for an odd integer $u$, impossible since $u^4 \equiv 1 \not\equiv 3 \pmod{8}$!
+
+Therefore $c_1 = 2c_2$ ($c_2 \ge 1$, $\gcd(c_2, d) = 1$). Substituting $c_1 = 2c_2$ gives
+\[
+  (4c_2^2 + d^2)(2c_2^2 + d^2) = m_1^4.
+\]
+Again $G_1 := 4c_2^2 + d^2$ and $G_2 := 2c_2^2 + d^2 \equiv 1 \pmod{2}$ are coprime (any common odd prime divides $G_1 - G_2 = 2c_2^2$ and $G_2 - 2c_2^2 = d^2$), so $G_1 = u^4$ and $G_2 = v^4$ with $u > v \ge 1$ (since $G_1 - G_2 = 2c_2^2 \ge 2$). Taking $G_1 - G_2 = 2c_2^2$ and multiplying by~$2$ gives $2 u^4 = 2 v^4 + (2c_2)^2$ with $u \ge 1$ and $u \neq v$, contradicting Curve~4A in part~(a)!
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:deg4}]
+Let $s \ge 1$ and $r \in \Z$ with $r \neq \pm s$ (equivalently, $|r| \neq s$). By Lemma~\ref{lem:L-coeffs}(b) and Proposition~\ref{prop:capelli} applied to~\eqref{eq:E4-W4}, $P_{r,s,4}$ is $\Q$-irreducible if and only if $W_{r,s,4}(w) = 2s^4 w^2 + 12 s^4 w + (2s^4 + 16 r^4)$ is $\Q$-irreducible and $E_{r,s,4}(u)$ admits no conjugate splitting~\eqref{eq:conj-split-def}.
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{$\Q$-irreducibility of $W_{r,s,4}$:} Suppose $u, v \in \Z$ ($v \neq 0$) satisfy $2s^4 u^2 + 12 s^4 u v + (2s^4 + 16 r^4) v^2 = 0$. Completing the square via $w_0 := s^2 v (u + 3v)$ gives the exact identity
+  \[
+    8(s |v|)^4 = 8(|r|\,|v|)^4 + |w_0|^2.
+  \]
+  Hence $|w_0| = 2Z$ is even, and dividing by~$4$ gives $2(s|v|)^4 = 2(|r|\,|v|)^4 + Z^2$ with $s|v| \ge 1$ and $s|v| \neq |r|\,|v|$ (since $|r| \neq s$ and $|v| \ge 1$), contradicting Lemma~\ref{lem:curves-4AB}(a)!
+  \item \emph{Absence of conjugate splitting of $E_{r,s,4}$:} Suppose $m_1 E_{r,s,4}(u) = m_2 G(u) G(-u)$ with $m_1 \ge 1$, $m_2 \in \Z \setminus \{0\}$, and $\deg G \ge 1$. Comparing degrees ($4 = 2 \deg G$) forces $\deg G = 2$, so $G(u) = g_2 u^2 + g_1 u + g_0$ with $g_2 \neq 0$, and $G(u) G(-u) = g_2^2 u^4 + (2g_0 g_2 - g_1^2) u^2 + g_0^2$. Equating coefficients of $u^4, u^2, u^0$ yields
+  \[
+    2 m_1 s^4 = m_2 g_2^2, \qquad 12 m_1 s^4 = m_2(2g_0 g_2 - g_1^2), \qquad m_1(2s^4 + 16 r^4) = m_2 g_0^2.
+  \]
+  Eliminating $m_1 s^4$ between the first two equations and cancelling $m_2 \neq 0$ gives $2 g_0 g_2 = g_1^2 + 6 g_2^2$; cross-multiplying the first and third equations and cancelling $2 m_1 m_2 \neq 0$ gives $(s^4 + 8 r^4) g_2^2 = s^4 g_0^2$. Multiplying the latter by $4 g_2^2$ and substituting $2g_0 g_2 = g_1^2 + 6g_2^2$ yields
+  \[
+    s^4(g_1^2 + 6g_2^2)^2 = 4(s^4 + 8r^4) g_2^4 \;\Longleftrightarrow\; s^4(g_1^2 + 4g_2^2)(g_1^2 + 8g_2^2) = 32 r^4 g_2^4.
+  \]
+  If $g_1 = 0$, cancelling $32 g_2^4 \neq 0$ forces $s^4 = r^4$, contradicting $|r| \neq s$. If $g_1 \neq 0$, setting $c := s|g_1| \ge 1$, $d := s|g_2| \ge 1$, and $m := 2|r|\,|g_2| \ge 0$ gives $(c^2 + 4d^2)(c^2 + 8d^2) = 2 m^4$, contradicting Lemma~\ref{lem:curves-4AB}(b)!
+\end{enumerate}
+Thus both obstructions vanish, and $P_{r,s,4}$ is $\Q$-irreducible for all $a = r/s \in \Q \setminus \{1, -1\}$.
+\end{proof}
+
+\section{Dumas's Single-Segment Newton Polygon Criterion and $p$-Adic Valuation Families}\label{sec:dumas}
+
+We next recall Reverse/Standard Eisenstein criteria and give a short, self-contained weighted-index proof of Dumas's single-segment Newton polygon theorem \cite{Dumas1906}, from which Theorems~\ref{thm:even-2adic} and \ref{thm:dumas-odd} follow cleanly.
+
+\begin{proposition}[Dumas's single-segment Newton polygon irreducibility criterion; \texttt{irreducible\_\allowbreak of\_\allowbreak dumas\_\allowbreak single\_\allowbreak segment}]\label{prop:dumas}
+Let $P(X) = \sum_{k=0}^d P_k X^k \in \Z[X]$ have degree $d \ge 1$, let $p$ be a prime, and let $e \ge 1$ be an integer with $\gcd(e, d) = 1$. Suppose that:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2pt]
+  \item $p \nmid P_0$ \textup{(}so $v_p(P_0) = 0$\textup{)};
+  \item $v_p(P_d) = e$; and
+  \item for every interior index $1 \le k < d$ with $P_k \neq 0$, one has $k e < d\,v_p(P_k)$.
+\end{enumerate}
+Then $P(X)$ is irreducible over $\Q$.
+\end{proposition}
+
+\begin{proof}
+Suppose $m P = A B$ with $m \ge 1$ and $\deg A, \deg B \ge 1$. By Gauss's lemma (Proposition~\ref{prop:gauss}), we obtain $P = A' B'$ in $\Z[X]$ with $d_A := \deg A' \ge 1$, $d_B := \deg B' \ge 1$, and $d_A + d_B = d$. Since $p \nmid P_0 = A'_0 B'_0$, we have $v_p(A'_0) = v_p(B'_0) = 0$. For any polynomial $F \in \Z[X]$ and index $i$ with $F_i \neq 0$, define the Dumas linear weight
+\[
+  w(F, i) := d\,v_p(F_i) - i e \in \Z.
+\]
+Choose $i_0 \in [0, d_A]$ minimizing $w(A', i)$ among nonzero coefficients $A'_i \neq 0$, taking the \emph{smallest} index $i_0$ among all minimizers (so $w(A', i_0) < w(A', i)$ for $i < i_0$ with $A'_i \neq 0$, and $w(A', i_0) \le w(A', i)$ for all $i$). Choose $j_0 \in [0, d_B]$ analogously for $B'$. Notice $w(A', i_0) \le w(A', 0) = 0$ and $w(B', j_0) \le w(B', 0) = 0$.
+
+Consider $k_0 := i_0 + j_0 \in [0, d]$ and $v_0 := v_p(A'_{i_0} B'_{j_0}) = v_p(A'_{i_0}) + v_p(B'_{j_0})$. For any other nonzero summand $A'_i B'_{k_0 - i}$ ($i \neq i_0$) in $P_{k_0} = \sum_{i=0}^{k_0} A'_i B'_{k_0 - i}$, either $i < i_0$ (giving strict inequality $w(A', i_0) < w(A', i)$ and $w(B', j_0) \le w(B', k_0 - i)$) or $i > i_0$ (so $k_0 - i < j_0$, giving $w(A', i_0) \le w(A', i)$ and $w(B', j_0) < w(B', k_0 - i)$). Adding the two inequalities and using $i + (k_0 - i) = i_0 + j_0 = k_0$ cancels $-k_0 e$ and yields
+\[
+  d\,v_0 < d\bigl(v_p(A'_i) + v_p(B'_{k_0 - i})\bigr) \;\Longrightarrow\; v_0 + 1 \le v_p\bigl(A'_i B'_{k_0 - i}\bigr).
+\]
+Thus $p^{v_0 + 1}$ divides every term of $P_{k_0}$ except $A'_{i_0} B'_{j_0}$ (which has exact valuation $v_0$), forcing $P_{k_0} \neq 0$ and $v_p(P_{k_0}) = v_0$. By hypotheses~(i)--(iii), $w(P, k) \ge 0$ for every $0 \le k \le d$ with $P_k \neq 0$. Therefore
+\[
+  0 \le w(P, k_0) = d v_0 - k_0 e = w(A', i_0) + w(B', j_0) \le 0,
+\]
+forcing $w(A', i_0) = w(B', j_0) = 0$. Consequently, $w(A', i) \ge 0$ for all $i$ with $A'_i \neq 0$ and $w(B', j) \ge 0$ for all $j$ with $B'_j \neq 0$. At the leading coefficients $i = d_A$ and $j = d_B$, we have $P_d = A'_{d_A} B'_{d_B}$, so $v_p(A'_{d_A}) + v_p(B'_{d_B}) = v_p(P_d) = e$ and $d_A + d_B = d$, whence
+\[
+  w(A', d_A) + w(B', d_B) = d e - d e = 0.
+\]
+Since both terms are nonnegative, $w(A', d_A) = 0$, i.e., $d\,v_p(A'_{d_A}) = d_A e$. Because $\gcd(e, d) = 1$, $d$ divides $d_A$, contradicting $1 \le d_A < d$.
+\end{proof}
+
+Note that when $e = 1$, Proposition~\ref{prop:dumas} recovers the Reverse Eisenstein criterion ($p \nmid P_0$, $p \mid P_k$ for $1 \le k \le d$, $p^2 \nmid P_d$), while reversing coefficients recovers the Standard Eisenstein criterion ($p \nmid P_d$, $p \mid P_k$ for $0 \le k < d$, $p^2 \nmid P_0$).
+
+\begin{proof}[Proof of Theorem~\ref{thm:even-2adic}]
+Let $n \ge 2$ be even, $2 \nmid r$, and $2 \mid s$. By Lemma~\ref{lem:L-coeffs}, $\deg L_{r,s,n} = n$, $L_0 = s^n + r^n \equiv 0 + 1 = 1 \pmod{2}$ (so $2 \nmid L_0$), $L_k = (-1)^k\binom{n}{k}s^{n-k}$ is divisible by $s$ (hence by~$2$) for $1 \le k \le n - 1$, and $L_n = 2$ satisfies $2 \mid L_n$ and $4 \nmid L_n$. Reverse Eisenstein at $p = 2$ proves that $L_{r,s,n}$ (and hence $P_{r,s,n}$) is $\Q$-irreducible.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dumas-odd}]
+Let $n \ge 3$ be odd ($d := n - 1 \ge 2$), $p \nmid n$, $s = p^e s_0$ ($e \ge 1$, $p \nmid r$, $p \nmid s_0$), and $\gcd(e, d) = 1$. By Theorem~\ref{thm:deg-flt}(a) and Lemma~\ref{lem:L-coeffs}(a), $\deg L_{r,s,n} = d$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2pt]
+  \item $L_0 = s^n + r^n \equiv r^n \not\equiv 0 \pmod{p}$ since $p \mid s$ and $p \nmid r$;
+  \item $L_d = (-1)^{n-1}\binom{n}{n-1}s = n s = p^e(n s_0)$ satisfies $v_p(L_d) = e$ because $p \nmid n$ and $p \nmid s_0$;
+  \item for every interior index $1 \le k < d = n - 1$, we have $n - k \ge 2$, so $p^{2e} \mid s^2 \mid s^{n-k} \mid L_k$. Whenever $L_k \neq 0$, $v_p(L_k) \ge 2e$, whence $k e < d e < d(2e) \le d\,v_p(L_k)$.
+\end{enumerate}
+Applying Proposition~\ref{prop:dumas} to $L_{r,s,n}$ and Lemma~\ref{lem:L-coeffs}(b) proves $\Q$-irreducibility of $P_{r,s,n}$.
+\end{proof}
+
+\section{Arithmetic Infinite Exponent Families and Synthesis of Theorem~\ref{thm:global}}\label{sec:families}
+
+We now turn to $p$-integral parameters ($p \nmid s$), where $L_{r,s,n}$ has no negative $p$-adic pole in $a = r/s$, and instead exploit arithmetic congruences of binomial coefficients together with coordinate shifts.
+
+\begin{lemma}[Iterated linear Frobenius and modulo-$9$ sixth-power congruence]\label{lem:frob-mod9}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+  \item For every prime $p$, integers $\alpha, \beta \in \Z$, and $k \ge 0$, one has $(\alpha + \beta X)^{p^k} \equiv \alpha + \beta X^{p^k} \pmod{p}$ coefficientwise in $\Z[X]$.
+  \item For every integer $z \in \Z$ with $3 \nmid z$ and every $m \ge 0$, one has $z^{6m} \equiv 1 \pmod{9}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textbf{(a)} From the absorption identity $k\binom{p}{k} = p\binom{p-1}{k-1}$, $p \mid \binom{p}{k}$ for $1 \le k < p$, which yields both Fermat's Little Theorem $z^p \equiv z \pmod{p}$ on $\Z$ (by induction from $(1 + x)^p - x^p - 1 \equiv 0 \pmod{p}$) and $(\alpha + \beta X)^p \equiv \alpha^p + \beta^p X^p \equiv \alpha + \beta X^p \pmod{p}$. Assuming the claim for $k$ ($M := p^k$), substituting $X \mapsto X^M$ into $(\alpha + \beta Y)^p \equiv \alpha + \beta Y^p \pmod{p}$ gives
+\[
+  (\alpha + \beta X)^{p^{k+1}} = \bigl((\alpha + \beta X)^M\bigr)^p \equiv (\alpha + \beta X^M)^p \equiv \alpha + \beta (X^M)^p = \alpha + \beta X^{p^{k+1}} \pmod{p}.
+\]
+
+\medskip\noindent
+\textbf{(b)} Writing $z = 3q \pm 1$, binomial expansion modulo~$9$ gives $(3q \pm 1)^6 - 1 = 9(81q^6 \pm 162q^5 + 135q^4 \pm 60q^3 + 15q^2 \pm 2q) \equiv 0 \pmod{9}$, and induction on $m$ yields $z^{6m} \equiv (z^6)^m \equiv 1 \pmod{9}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:odd-prime}]
+Let $p$ be an odd prime ($p \ge 3$), $p \nmid s$, and $p \nmid (r + s)$. By Theorem~\ref{thm:deg-flt}(a), $\deg L_{r,s,p} = p - 1 \ge 2$. By Fermat's Little Theorem, $L_0 = s^p + r^p \equiv s + r \not\equiv 0 \pmod{p}$. For $1 \le k \le p - 1$, $L_k = (-1)^k\binom{p}{k}s^{p-k}$ is divisible by $p$ because $p \mid \binom{p}{k}$. Finally, at the top degree $d = p - 1$, $L_{p-1} = p s$ is not divisible by $p^2$ because $p \nmid s$. Reverse Eisenstein at $p$ implies that $L_{r,s,p}$ and $P_{r,s,p}$ are $\Q$-irreducible.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bipower}]
+\textbf{(a) ($n = 2^k$, $k \ge 1$, $2 \mid r$, $2 \nmid s$):} Since $n = 2^k \ge 2$ is even, $\deg L_{r,s,n} = n$ and $L_n = 2$ ($4 \nmid L_n$). Moreover, $L_0 = s^n + r^n \equiv 1 + 0 = 1 \pmod{2}$ since $2 \nmid s$ and $2 \mid r$. By Lemma~\ref{lem:frob-mod9}(a) at $p = 2$, $(s - X)^{2^k} \equiv s - X^{2^k} \pmod{2}$, so for every $1 \le j < 2^k$ the $X^j$-coefficient of $L_{r,s,2^k}(X) = X^{2^k} + (s - X)^{2^k} + r^{2^k}$ is even (and $2 \mid L_n = 2$). Reverse Eisenstein at $p = 2$ proves $\Q$-irreducibility.
+
+\medskip\noindent
+\textbf{(b) ($n = 3^u + 3^v$, $u, v \ge 1$, $3 \nmid r$, $3 \nmid s$):} Notice that $3^u \equiv 3 \pmod{6}$ and $3^v \equiv 3 \pmod{6}$ for all $u, v \ge 1$, so $n = 3^u + 3^v = 6m$ for an integer $m \ge 1$ ($n \ge 6$ is an even multiple of~$6$). Consider the shifted polynomial
+\[
+  Q(X) := L_{r,s,n}(X - s) = (X - s)^n + (2s - X)^n + r^n \in \Z[X], \qquad \deg Q = \deg L_{r,s,n} = n.
+\]
+Modulo~$3$, we have $2s - X \equiv -s - X = -(s + X) \pmod{3}$; since $n$ is even, $(2s - X)^n \equiv (s + X)^n \pmod{3}$. Writing $A = 3^u$, $B = 3^v$ ($n = A + B$) and applying Lemma~\ref{lem:frob-mod9}(a) at $p = 3$ gives
+{\small\begin{align*}
+  (X - s)^n = (-s + X)^A (-s + X)^B &\equiv (-s + X^A)(-s + X^B) = s^2 - s(X^A + X^B) + X^n \pmod{3},\\
+  (2s - X)^n \equiv (s + X)^A (s + X)^B &\equiv (s + X^A)(s + X^B) = s^2 + s(X^A + X^B) + X^n \pmod{3}.
+\end{align*}}
+Adding the two congruences cancels the cross-terms $\mp s(X^A + X^B)$ identically! Furthermore, since $3 \nmid s$, $3 \nmid r$, and $n = 6m$ is even, $s^2 \equiv 1 \pmod{3}$ and $r^n \equiv 1 \pmod{3}$, so $2s^2 + r^n \equiv 3 \equiv 0 \pmod{3}$. Therefore
+\[
+  Q(X) \equiv (2s^2 + r^n) + 2 X^n \equiv 2 X^n \pmod{3}!
+\]
+Thus $3 \nmid Q_n$ ($Q_n \equiv 2 \pmod{3}$) and $3 \mid Q_k$ for all $0 \le k < n$. Finally, at $X = 0$, since $n = 6m$ is even and $3 \nmid 2, s, r$, Lemma~\ref{lem:frob-mod9}(b) yields $2^{6m} \equiv s^{6m} \equiv r^{6m} \equiv 1 \pmod{9}$, so
+\[
+  Q_0 = Q(0) = (-s)^n + (2s)^n + r^n = (2^{6m} + 1) s^{6m} + r^{6m} \equiv (1 + 1)\cdot 1 + 1 = 3 \pmod{9}.
+\]
+Hence $9 \nmid Q_0$. Standard Eisenstein at $p = 3$ proves that $Q(X)$, and therefore $L_{r,s,n}$ and $P_{r,s,n}$ by Lemma~\ref{lem:L-coeffs}(b), is $\Q$-irreducible.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:global}]
+\textbf{(a)} By~\eqref{eq:Ersn-Wrsn-def}, $E_{r,s,n}(2X - 1) = 2^n P_{r,s,n}(X)$ and $E_{r,s,n}(u) = W_{r,s,n}(u^2)$. Since $2^n \neq 0$, scaling by $2^n$ preserves $\Q$-irreducibility, and by Lemma~\ref{lem:L-coeffs}(b) ($X \mapsto 2X - 1$, $\alpha = 2 \neq 0$), $2^n P_{r,s,n}$ is $\Q$-irreducible if and only if $E_{r,s,n}$ is $\Q$-irreducible. Applying Proposition~\ref{prop:capelli} to $E_{r,s,n}(u) = W_{r,s,n}(u^2)$ establishes the exact equivalence for every $n \ge 2$ and $s \ge 1$.
+
+\medskip\noindent
+\textbf{(b)} Assume \texttt{ChHigherCenteredCapelliSpec}, and let $r \in \Z$, $s \ge 1$, $n \ge 2$ satisfy $r \neq 0$, $r \neq s$, and $r + s \neq 0$. If $n = 2$, Theorem~\ref{thm:deg2} applies; if $n = 3$, Theorem~\ref{thm:deg3} applies; if $n = 4$, Theorem~\ref{thm:deg4} applies; and if $n \ge 5$, \texttt{ChHigherCenteredCapelliSpec} combined with part~(a) yields $\Q$-irreducibility of $P_{r,s,n}$.
+\end{proof}
+
+\section{Dependency-Free Lean~4 Formalization and Verification Audit}\label{sec:lean}
+
+To guarantee maximal long-term verifiability and immunity to external library drift, the entire proof development is mechanized from first principles in \texttt{Lean~4} (\texttt{leanprover/lean4:v4.37.1}) \cite{Lean4} importing \emph{only} core \texttt{Init} (zero Mathlib or third-party dependencies). Polynomials over $\Z$ are represented concretely as \texttt{List Int} up to trailing-zero equivalence (\texttt{PolyEq}), avoiding quotient rings in the specification while retaining full ring algebra, polynomial composition, exact $p$-adic valuations \texttt{intVp}, pseudo-Euclidean Bézout elimination, and Euclidean arithmetic in $\Z[\zeta_3]$.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Architecture of the $8{,}895$-line dependency-free \texttt{Lean~4} (\texttt{v4.37.1}) formalization.}\label{tab:modules}
+\vspace{4pt}
+\begin{tabular}{@{}p{0.37\textwidth}rp{0.51\textwidth}@{}}
+\toprule
+\textbf{Module} & \textbf{Lines} & \textbf{Verified Mathematical Contents} \\
+\midrule
+\texttt{FermatPoly/Poly.lean} & 984 & $\Z[X]$ ring laws, composition homomorphisms, even extraction \\
+\texttt{FermatPoly/GaussDumas.lean} & 1{,}364 & Exact $v_p$, Gauss's lemma, Dumas polygon, affine invariance \\
+\texttt{FermatPoly/Capelli.lean} & 886 & Domain cancellation, Bézout GCD, Proposition~\ref{prop:capelli} \\
+\texttt{FermatPoly/CubicFermat.lean} & 1{,}977 & $\Z[\zeta_3]$ Euclidean UFD, Gauss cubic descent, Theorems~\ref{thm:deg2}--\ref{thm:deg3} \\
+\texttt{FermatPoly/QuarticDescent.lean} & 1{,}436 & Lemmas~\ref{lem:fermat-quartic}--\ref{lem:curves-4AB} (Curves 4A \& 4B), Theorem~\ref{thm:deg4} \\
+\texttt{FermatPoly/InfiniteFamilies.lean} & 1{,}636 & Binomial absorption, $\F_p$-Frobenius, Theorems~\ref{thm:deg-flt}, \ref{thm:even-2adic}--\ref{thm:global} \\
+\texttt{Challenge.lean} / \texttt{Solution.lean} & 578 & Standalone $249$-line contract (zero imports) \& $329$-line proofs \\
+\texttt{FermatPoly.lean} / \texttt{Main} / \texttt{Audit} & 34 & Top-level barrel export, CLI runner, and \texttt{\#print axioms} audit \\
+\midrule
+\textbf{Total} & \textbf{8{,}895} & \textbf{Zero \texttt{sorry} in \texttt{Solution}; axioms: \texttt{[propext, Classical.choice, Quot.sound]}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Running \texttt{lake env lean AuditAxioms.lean} confirms that all nine top-level theorems in \texttt{Solution.lean} (\texttt{chal\_\allowbreak thm1\_\allowbreak degree\_\allowbreak and\_\allowbreak flt\_\allowbreak equivalence} through \texttt{chal\_\allowbreak thm9\_\allowbreak global\_\allowbreak capelli\_\allowbreak and\_\allowbreak conditional}) depend solely on Lean's three standard foundational axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with zero \texttt{sorryAx}, zero custom axioms, and zero \texttt{Lean.ofReduceBool} or \texttt{Lean.trustCompiler} kernel-bypass axioms. In addition, the standalone SymPy script \path{verification/verify_fermat_polynomials.py} independently verifies $3{,}237$ exact rational factorization instances across all nine theorems (including a complete sweep over $2 \le n \le 16$ and bounded rational parameters $a = r/s \notin \{0, \pm 1\}$), confirming zero counterexamples to Question~1.2.
+
+\section*{Data and Code Availability}
+
+The complete \texttt{Lean~4} (\texttt{v4.37.1}) source code, standalone benchmark contract \texttt{Challenge.lean}, proof module \texttt{Solution.lean}, Python verification script \path{verification/verify_fermat_polynomials.py}, and manuscript LaTeX sources are available under the MIT License (code) and CC BY~4.0 (manuscript) at \expandafter\url\expandafter{\RepoURL}.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{Cauchy1839}
+A.-L. Cauchy, \emph{Note sur quelques théorèmes d'algèbre}, C. R. Acad. Sci. Paris \textbf{9} (1839), 473--474; reprinted in \emph{\OE uvres complètes}, Série~1, Tome~4, Gauthier-Villars, Paris, 1884, pp.~498--500.
+
+\bibitem{Dumas1906}
+G. Dumas, \emph{Sur quelques cas d'irréductibilité des polynômes à coefficients rationnels}, J. Math. Pures Appl. (6) \textbf{2} (1906), 191--258.
+
+\bibitem{FormalConjectures2026}
+Google DeepMind Formal Conjectures Contributors, \emph{Formal Conjectures Repository: \texttt{FormalConjectures/Arxiv/2510.00020/FermatPolynomialsIrreducible.lean}}, GitHub repository, \url{https://github.com/google-deepmind/formal-conjectures}, 2026.
+
+\bibitem{Karapetyan2025a}
+H. Karapetyan, \emph{On a property of the polynomials $x^n + (1 - x)^n + a^n$}, arXiv preprint \texttt{arXiv:2503.22421}, 2025, \url{https://arxiv.org/abs/2503.22421}.
+
+\bibitem{KarapetyanHambardzumyan2025}
+H. Karapetyan and R. Hambardzumyan, \emph{On the irreducibility of $x^n + (1 - x)^n + a^n$ and related polynomials}, arXiv preprint \texttt{arXiv:2510.00020}, 2025, \url{https://arxiv.org/abs/2510.00020}.
+
+\bibitem{Lean4}
+L. de Moura and S. Ullrich, \emph{The Lean~4 theorem prover and programming language}, in \emph{Automated Deduction---CADE~28}, Lecture Notes in Computer Science, vol.~12699, Springer, Cham, 2021, pp.~625--635.
+
+\bibitem{Mirimanoff1903}
+D. Mirimanoff, \emph{Sur l'équation $(x + 1)^l - x^l - 1 = 0$}, Nouv. Ann. Math. (4) \textbf{3} (1903), 385--397.
+
+\bibitem{Nanninga2012}
+P. Nanninga, \emph{Cauchy--Mirimanoff polynomials}, J. Aust. Math. Soc. \textbf{92} (2012), no.~2, 271--280.
+
+\bibitem{Tzermias2007}
+P. Tzermias, \emph{On Cauchy--Liouville--Mirimanoff polynomials}, Canad. Math. Bull. \textbf{50} (2007), no.~2, 313--320.
+
+\bibitem{Wiles1995}
+A. Wiles, \emph{Modular elliptic curves and Fermat's Last Theorem}, Ann. of Math. (2) \textbf{141} (1995), no.~3, 443--551.
+
+\end{thebibliography}
+
+\end{document}
