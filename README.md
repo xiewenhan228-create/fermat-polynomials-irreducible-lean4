@@ -5,10 +5,14 @@
 [![Sorry](https://img.shields.io/badge/sorry-0-brightgreen)](#kernel-axiom-audit--provenance)
 [![License: MIT](https://img.shields.io/badge/Code_License-MIT-green.svg)](LICENSE)
 [![Manuscript: CC BY 4.0](https://img.shields.io/badge/Paper_License-CC_BY_4.0-lightgrey.svg)](paper/main.pdf)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25703890.svg)](https://doi.org/10.5281/zenodo.25703890)
+[![Hexagon](https://img.shields.io/badge/Hexagon-2612.09919-purple)](https://hexagonmath.org/2612.09919)
 
 - **Author**: Wenhan Xie (Independent Researcher, Langfang, Hebei 065600, China; `xiewenhan228@gmail.com`; ORCID: `0009-0003-1037-3361`)
 - **Toolchain**: `leanprover/lean4:v4.37.1` (`Lake 5.0.0`, 100% self-contained in core `Init`, zero Mathlib or third-party dependencies)
 - **Repository**: `https://github.com/xiewenhan228-create/fermat-polynomials-irreducible-lean4`
+- **Zenodo DOI**: [`10.5281/zenodo.25703890`](https://doi.org/10.5281/zenodo.25703890)
+- **Hexagon Preprint**: [`hexagon:2612.09919`](https://hexagonmath.org/2612.09919)
 - **Manuscript**: [`paper/main.pdf`](paper/main.pdf) (`pdfLaTeX` source in [`paper/main.tex`](paper/main.tex))
 
 ---

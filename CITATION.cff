@@ -6,6 +6,7 @@ version: 1.0.0
 date-released: 2026-12-28
 license: MIT
 repository-code: "https://github.com/xiewenhan228-create/fermat-polynomials-irreducible-lean4"
+doi: "10.5281/zenodo.25703890"
 authors:
   - family-names: "Xie"
     given-names: "Wenhan"

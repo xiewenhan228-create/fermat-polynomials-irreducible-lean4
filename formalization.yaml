@@ -56,9 +56,9 @@ sources:
   - title: "Irreducibility of Fermat-Type Symmetric Polynomials X^n + (1 - X)^n + a^n: Degree-Four Dual Quartic Descent, Infinite Families, Capelli Equivalence, and Lean 4 Formalization"
     authors:
       - "Wenhan Xie"
-    id: "https://github.com/xiewenhan228-create/fermat-polynomials-irreducible-lean4"
+    id: "https://doi.org/10.5281/zenodo.25703890"
     type: "paper"
-    location: "Accompanying manuscript paper/main.tex in this repository (Theorems 1.1-1.9, Propositions 3.2 and 5.1, and Lemmas 2.1, 4.1-4.5, and 6.1)"
+    location: "Accompanying manuscript paper/main.tex in this repository and Hexagon preprint hexagon:2612.09919 (https://hexagonmath.org/2612.09919; Theorems 1.1-1.9, Propositions 3.2 and 5.1, and Lemmas 2.1, 4.1-4.5, and 6.1)"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     author_endorsement: "participated"
